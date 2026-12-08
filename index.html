@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practical Spoken Italian Trainer — Day 1 &amp; Day 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Italiano" />
+  <meta property="og:title" content="Practical Spoken Italian — Interactive Audio Trainer" />
+  <meta property="og:description" content="Tap any Italian word to hear native pronunciation & see English meaning popups. Day 1 & Day 2 interactive lessons." />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%230f172a'/%3E%3Crect x='16' y='24' width='29' height='72' rx='6' fill='%23009246'/%3E%3Crect x='45' y='24' width='30' height='72' fill='%23ffffff'/%3E%3Crect x='75' y='24' width='29' height='72' rx='6' fill='%23ce2b37'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --background: #0f172a; --card: #1e293b; --secondary: #334155; --secondary-foreground: #f8fafc;
+      --border: #334155; --card-border: #334155; --foreground: #f8fafc; --muted-foreground: #94a3b8;
+      --primary: #0d9488; --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc; --card: #ffffff; --secondary: #f1f5f9; --secondary-foreground: #0f172a;
+        --border: #e2e8f0; --card-border: #e2e8f0; --foreground: #0f172a; --muted-foreground: #475569;
+        --primary: #0d9488; --primary-foreground: #ffffff;
+      }
+    }
+    button, [data-speak-word] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-4">
+    <!-- Top Day Switcher + Audio Controls -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mr-1">Select Lesson:</span>
+          <button type="button" data-action="select-day" data-day="1" id="dayBtn-1" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">Day 1: Foundations</button>
+          <button type="button" data-action="select-day" data-day="2" id="dayBtn-2" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Day 2: Questions &amp; Trento</button>
+          <button type="button" data-action="select-day" data-day="3" id="dayBtn-3" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">Day 3: Office Small Talk</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button id="drillBtn" type="button" data-action="toggle-drill" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Start Hands-Free Drill</button>
+          <select id="voiceSelect" class="px-2 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-mono text-xs max-w-[215px]"></select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5 min-w-0">
+          <h1 id="dayTitle" class="text-base sm:text-lg font-bold">Day 2 — Questions, "Non", Gender/Plurals, Days &amp; Trento Survival</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Click <strong>any individual Italian word</strong> to hear it &amp; see its English popup, or click <strong>Normal / Slow</strong> for the whole phrase.</p>
+        </div>
+        <span id="progressBadge" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-semibold">0 Mastered</span>
+      </div>
+    </div>
+
+    <!-- Active Speech / Auto-Play Banner -->
+    <div id="speechToast" class="hidden bg-[var(--card)] border border-[var(--primary)] rounded-xl p-3.5 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span id="toastLabel" class="font-bold text-[var(--primary)]">SPEAKING: </span>
+        <span id="toastText" class="font-semibold"></span>
+        <span id="toastPhon" class="font-mono text-xs text-[var(--muted-foreground)] ml-1"></span>
+      </div>
+      <span id="toastMeta" class="font-mono text-xs text-[var(--muted-foreground)]"></span>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- DAY 1 CONTAINER -->
+    <!-- =================================================================== -->
+    <div id="dayContainer-1" class="hidden space-y-4">
+      <div class="flex overflow-x-auto whitespace-nowrap gap-1.5 pb-1 border-b border-[var(--border)]">
+        <button type="button" data-action="d1-tab" data-tab="alphabet" id="d1-tab-alphabet" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">1. Alphabet</button>
+        <button type="button" data-action="d1-tab" data-tab="numbers" id="d1-tab-numbers" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">2. Numbers 0–20</button>
+        <button type="button" data-action="d1-tab" data-tab="vowels" id="d1-tab-vowels" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">3. Vowels &amp; Tenses</button>
+        <button type="button" data-action="d1-tab" data-tab="sounds" id="d1-tab-sounds" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">4. Sound Rules</button>
+        <button type="button" data-action="d1-tab" data-tab="verbs" id="d1-tab-verbs" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">5. 8 Power Verbs</button>
+        <button type="button" data-action="d1-tab" data-tab="builder" id="d1-tab-builder" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">6. Sentence Builder</button>
+        <button type="button" data-action="d1-tab" data-tab="dialogues" id="d1-tab-dialogues" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">7. Office &amp; Trento</button>
+      </div>
+
+      <section id="d1-panel-alphabet" class="space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Italian Alphabet:</strong> 21 native letters + 5 international tech letters (<code>J, K, W, X, Y</code>).</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="playAllAlphaBtn" data-action="seq" data-seq="alpha" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Play All Alphabet</button>
+              <button type="button" data-action="spell-name" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">Spell "CHAUDHRY"</button>
+            </div>
+          </div>
+          <div class="font-mono text-[var(--muted-foreground)]">Phone tip: CHAUDHRY = "ci - acca - a - u - di - acca - erre - ipsilon"</div>
+        </div>
+        <div id="alphabetGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </section>
+
+      <section id="d1-panel-numbers" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <span>Notice <strong>11–16</strong> end in <code>-dici</code> and <strong>17–19</strong> start with <code>dicia-</code>!</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="playAllNumBtn" data-action="seq" data-seq="numbers" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Play All 0–20</button>
+            <button type="button" id="playAllTensBtn" data-action="seq" data-seq="tens" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold cursor-pointer">Play Tens (21–100)</button>
+          </div>
+        </div>
+        <div id="numbersGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Useful Tens (21–100)</div>
+          <div id="tensGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </section>
+
+      <section id="d1-panel-vowels" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Part A: The 5 Pure Italian Vowels</h2>
+          <div id="vowelGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Part B: Present vs. Polite ("Voglio" vs. "Vorrei") vs. Past</h2>
+          <div id="tenseGrid" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <section id="d1-panel-sounds" class="hidden space-y-3">
+        <div id="soundGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section id="d1-panel-verbs" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <span><strong>Verb Ending Code:</strong> <code>-o</code> = <strong>I</strong>, <code>-i</code> = <strong>You</strong>, <code>-a</code> / <code>-e</code> = <strong>He / She / It / Polite You</strong>.</span>
+          <button type="button" data-action="toggle-verb-en" class="px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] font-medium cursor-pointer">Hide English</button>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 overflow-x-auto">
+          <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Master Ending Pattern Table: -o (I) | -i (You) | -a / -e (He, She, It)</h2>
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[520px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Base Verb</th>
+                <th class="py-2 px-3">I -> <code class="text-[var(--primary)] font-bold">-o</code></th>
+                <th class="py-2 px-3">You -> <code class="text-[var(--primary)] font-bold">-i</code></th>
+                <th class="py-2 pl-3">He / She / It -> <code class="text-[var(--primary)] font-bold">-a / -e</code></th>
+              </tr>
+            </thead>
+            <tbody id="endingTableBody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+        <div id="d1VerbGrid" class="grid grid-cols-1 gap-4"></div>
+      </section>
+
+      <section id="d1-panel-builder" class="hidden">
+        <div id="d1BuilderMount"></div>
+      </section>
+
+      <section id="d1-panel-dialogues" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-xs">
+          <span class="text-[var(--muted-foreground)]">Shadow each line out loud right after the speaker!</span>
+          <button type="button" data-action="toggle-diag-en" class="px-2.5 py-1 rounded border border-[var(--border)] font-medium cursor-pointer">Hide English Translation</button>
+        </div>
+        <div id="d1DialogueContainer" class="space-y-4"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- DAY 2 CONTAINER (DEFAULT ACTIVE) -->
+    <!-- =================================================================== -->
+    <div id="dayContainer-2" class="space-y-4">
+      <div class="flex overflow-x-auto whitespace-nowrap gap-1.5 pb-1 border-b border-[var(--border)]">
+        <button type="button" data-action="d2-tab" data-tab="questions" id="d2-tab-questions" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">1. "Non" &amp; 7 Questions</button>
+        <button type="button" data-action="d2-tab" data-tab="gender" id="d2-tab-gender" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">2. Gender &amp; Plurals</button>
+        <button type="button" data-action="d2-tab" data-tab="days" id="d2-tab-days" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">3. Days &amp; Time Words</button>
+        <button type="button" data-action="d2-tab" data-tab="verbs2" id="d2-tab-verbs2" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">4. 4 New Power Verbs</button>
+        <button type="button" data-action="d2-tab" data-tab="builder2" id="d2-tab-builder2" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">5. Day 2 Builder (10)</button>
+        <button type="button" data-action="d2-tab" data-tab="dialogues2" id="d2-tab-dialogues2" class="px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer">6. Station &amp; Shop</button>
+      </div>
+
+      <!-- D2 TAB 1: NON & 7 QUESTIONS -->
+      <section id="d2-panel-questions" class="space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Part A: The 1-Second Negation Rule — Put "non" Before Any Verb!</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">In English we add "don't / doesn't / cannot". In Italian, simply place <strong><code>non</code></strong> right before the verb:</p>
+          </div>
+          <div id="negationGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Part B: The 7 Essential Question Words</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Put the question word at the start and raise your voice slightly at the end — no "do/does" helper word needed!</p>
+          </div>
+          <div id="questionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- D2 TAB 2: GENDER & PLURALS -->
+      <section id="d2-panel-gender" class="hidden space-y-4">
+        <!-- Bilingual Spoken Teacher Walkthrough + YouTube Links -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Why Italian Has "il, lo, la, l'" (1) and "i, gli, le" (Many)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Click <strong>Play Spoken Teacher Lesson</strong> to hear an English teacher explain <em>when &amp; why</em> each one is used, with native Italian pronunciation examples!</p>
+            </div>
+            <button type="button" id="teacherGenderBtn" data-action="play-gender-lesson" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold cursor-pointer">Play Spoken Teacher Lesson (90s)</button>
+          </div>
+
+          <!-- 4 Step-by-Step Visual Rule Cards (Highlight Live During Teacher Audio!) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1" id="genderLessonSteps"></div>
+
+          <!-- Direct YouTube Video Links -->
+          <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Want a 10-minute video whiteboard lesson exclusively on <code>il, lo, la, l', i, gli, le</code>?</span>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://www.youtube.com/results?search_query=Italy+Made+Easy+How+to+say+THE+in+Italian+il+lo+la+i+gli+le" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-semibold underline">Watch: Italy Made Easy (Manu)</a>
+              <a href="https://www.youtube.com/results?search_query=Teacher+Stefano+definite+articles+il+lo+la+i+gli+le" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-semibold underline">Watch: Teacher Stefano</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 overflow-x-auto">
+          <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">Quick Cheat-Sheet Table ("A / The" + Singular -> Plural)</h2>
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[540px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Noun Group</th>
+                <th class="py-2 px-3">"A / An"</th>
+                <th class="py-2 px-3">"The" (1 -> Many)</th>
+                <th class="py-2 px-3">Singular Example</th>
+                <th class="py-2 pl-3">Plural Example</th>
+              </tr>
+            </thead>
+            <tbody id="genderTableBody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+        <div id="genderCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- D2 TAB 3: DAYS & TIME WORDS -->
+      <section id="d2-panel-days" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">7 Days of the Week (I Giorni della Settimana)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Notice Monday–Friday all end in accented <strong><code>-dì</code></strong> (day — hit the last syllable!).</p>
+            </div>
+            <button type="button" id="playAllDaysBtn" data-action="seq" data-seq="days" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Play All Days</button>
+          </div>
+          <div id="daysGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[var(--primary)]">8 High-Frequency Time Connectors</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Put these at the very start of your sentence (e.g. <code>Domani lavoro da casa</code>):</p>
+            </div>
+            <button type="button" id="playAllTimeBtn" data-action="seq" data-seq="timewords" class="px-3 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">Play All Time Words</button>
+          </div>
+          <div id="timeWordsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- D2 TAB 4: 4 NEW POWER VERBS -->
+      <section id="d2-panel-verbs2" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <span>Notice every single <strong>"I"</strong> form still ends in <strong><code>-o</code></strong> (<code>sto, faccio, capisco, so, cerco</code>) and <strong>"You"</strong> ends in <strong><code>-i</code></strong>!</span>
+          <button type="button" data-action="toggle-verb-en" class="px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] font-medium cursor-pointer">Hide English</button>
+        </div>
+        <div id="d2VerbGrid" class="grid grid-cols-1 gap-4"></div>
+      </section>
+
+      <!-- D2 TAB 5: DAY 2 SENTENCE BUILDER -->
+      <section id="d2-panel-builder2" class="hidden">
+        <div id="d2BuilderMount"></div>
+      </section>
+
+      <!-- D2 TAB 6: STATION & SUPERMARKET DIALOGUES -->
+      <section id="d2-panel-dialogues2" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-xs">
+          <span class="text-[var(--muted-foreground)]">Real Trento conversations: Train Station &amp; Supermarket checkout!</span>
+          <button type="button" data-action="toggle-diag-en" class="px-2.5 py-1 rounded border border-[var(--border)] font-medium cursor-pointer">Hide English Translation</button>
+        </div>
+        <div id="d2DialogueContainer" class="space-y-4"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- DAY 3 PLACEHOLDER CONTAINER -->
+    <!-- =================================================================== -->
+    <div id="dayContainer-3" class="hidden">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 space-y-3">
+        <span class="px-2.5 py-1 text-xs font-bold rounded bg-[var(--secondary)] text-[var(--primary)]">UP NEXT — DAY 3</span>
+        <h2 class="text-base sm:text-lg font-bold">Day 3 Preview: Office Small Talk, Coffee Break &amp; Telling Clock Time</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Once you finish Day 2's 10 Sentence Builder puzzles and Trento Station/Supermarket dialogues, ask in chat for <strong>Day 3</strong> and we will unlock:</p>
+        <ul class="list-disc pl-5 text-xs sm:text-sm text-[var(--muted-foreground)] space-y-1">
+          <li>Telling exact clock time &amp; scheduling meetings (<code>alle nove e mezza</code>, <code>dalle due alle tre</code>)</li>
+          <li>Office lunch &amp; <em>pausa caffè</em> conversations with Italian teammates</li>
+          <li>Expressing likes &amp; preferences (<code>Mi piace... / Ti piace...?</code>)</li>
+          <li>Talking about your tech work (<code>servizio, problema, riunione, rilascio</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Floating Word Meaning Popover -->
+    <div id="wordPopover" class="hidden fixed z-50 bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl shadow-xl p-3 min-w-[190px] max-w-[280px] text-xs space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span id="popWord" class="font-bold text-sm text-[var(--primary)]"></span>
+        <div class="flex items-center gap-1">
+          <button type="button" id="popSlowBtn" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Slow</button>
+          <button type="button" id="popCloseBtn" class="px-1.5 py-0.5 rounded text-[var(--muted-foreground)] font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="popMeaning" class="font-semibold text-xs sm:text-sm text-[var(--foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DAY 1 DATA ====================
+    const alphabetData = [
+      { letter: "A a", nameIt: "a", phon: "AH", word: "acqua", wordEn: "water" },
+      { letter: "B b", nameIt: "bi", phon: "BEE", word: "bene", wordEn: "well / good" },
+      { letter: "C c", nameIt: "ci", phon: "CHEE", word: "caffè", wordEn: "coffee" },
+      { letter: "D d", nameIt: "di", phon: "DEE", word: "domanda", wordEn: "question" },
+      { letter: "E e", nameIt: "e", phon: "EH", word: "euro", wordEn: "euro" },
+      { letter: "F f", nameIt: "effe", phon: "EF-feh", word: "famiglia", wordEn: "family" },
+      { letter: "G g", nameIt: "gi", phon: "JEE", word: "giorno", wordEn: "day" },
+      { letter: "H h", nameIt: "acca", phon: "AK-kah (silent!)", word: "ho", wordEn: "I have" },
+      { letter: "I i", nameIt: "i", phon: "EE", word: "italiano", wordEn: "Italian" },
+      { letter: "L l", nameIt: "elle", phon: "EL-leh", word: "lavoro", wordEn: "work / job" },
+      { letter: "M m", nameIt: "emme", phon: "EM-meh", word: "molto", wordEn: "very / much" },
+      { letter: "N n", nameIt: "enne", phon: "EN-neh", word: "nuovo", wordEn: "new" },
+      { letter: "O o", nameIt: "o", phon: "OH", word: "oggi", wordEn: "today" },
+      { letter: "P p", nameIt: "pi", phon: "PEE", word: "piano", wordEn: "slowly" },
+      { letter: "Q q", nameIt: "cu", phon: "KOO (always QU)", word: "questo", wordEn: "this" },
+      { letter: "R r", nameIt: "erre", phon: "ER-reh", word: "ripetere", wordEn: "to repeat" },
+      { letter: "S s", nameIt: "esse", phon: "ES-seh", word: "stazione", wordEn: "station" },
+      { letter: "T t", nameIt: "ti", phon: "TEE", word: "treno", wordEn: "train" },
+      { letter: "U u", nameIt: "u", phon: "OO", word: "ufficio", wordEn: "office" },
+      { letter: "V v", nameIt: "vu", phon: "VOO", word: "veloce", wordEn: "fast" },
+      { letter: "Z z", nameIt: "zeta", phon: "DZEH-tah", word: "zero", wordEn: "zero" },
+      { letter: "J j*", nameIt: "i lunga", phon: "EE LOON-gah", word: "Java", wordEn: "Java" },
+      { letter: "K k*", nameIt: "cappa", phon: "KAP-pah", word: "ticket", wordEn: "ticket" },
+      { letter: "W w*", nameIt: "doppia vu", phon: "DOP-pyah VOO", word: "web", wordEn: "web" },
+      { letter: "X x*", nameIt: "ics", phon: "EEKS", word: "extra", wordEn: "extra" },
+      { letter: "Y y*", nameIt: "ipsilon", phon: "EEP-see-lon", word: "yogurt", wordEn: "yogurt" }
+    ];
+
+    const numbersData = [
+      { num: "0", it: "zero", phon: "DZEH-roh" }, { num: "1", it: "uno", phon: "OO-noh" },
+      { num: "2", it: "due", phon: "DOO-eh" }, { num: "3", it: "tre", phon: "TREH" },
+      { num: "4", it: "quattro", phon: "KWAT-troh" }, { num: "5", it: "cinque", phon: "CHEEN-kweh" },
+      { num: "6", it: "sei", phon: "SAY" }, { num: "7", it: "sette", phon: "SET-teh" },
+      { num: "8", it: "otto", phon: "OT-toh" }, { num: "9", it: "nove", phon: "NOH-veh" },
+      { num: "10", it: "dieci", phon: "DYEH-chee" }, { num: "11", it: "undici", phon: "OON-dee-chee" },
+      { num: "12", it: "dodici", phon: "DOH-dee-chee" }, { num: "13", it: "tredici", phon: "TREH-dee-chee" },
+      { num: "14", it: "quattordici", phon: "kwat-TOR-dee-chee" }, { num: "15", it: "quindici", phon: "KWEEN-dee-chee" },
+      { num: "16", it: "sedici", phon: "SEH-dee-chee" }, { num: "17", it: "diciassette", phon: "dee-chas-SET-teh" },
+      { num: "18", it: "diciotto", phon: "dee-CHOT-toh" }, { num: "19", it: "diciannove", phon: "dee-chan-NOH-veh" },
+      { num: "20", it: "venti", phon: "VEN-tee" }
+    ];
+
+    const tensData = [
+      { num: "21", it: "ventuno", phon: "ven-TOO-noh" }, { num: "30", it: "trenta", phon: "TREN-tah" },
+      { num: "40", it: "quaranta", phon: "kwah-RAN-tah" }, { num: "50", it: "cinquanta", phon: "cheen-KWAN-tah" },
+      { num: "60", it: "sessanta", phon: "ses-SAN-tah" }, { num: "70", it: "settanta", phon: "set-TAN-tah" },
+      { num: "80", it: "ottanta", phon: "ot-TAN-tah" }, { num: "100", it: "cento", phon: "CHEN-toh" }
+    ];
+
+    const vowelsData = [
+      { v: "A a", sound: "AH (father)", speak: "a", word: "acqua", phon: "AK-wah", en: "water" },
+      { v: "E e", sound: "EH (bed)", speak: "e", word: "bene", phon: "BEH-neh", en: "well" },
+      { v: "I i", sound: "EE (machine)", speak: "i", word: "vino", phon: "VEE-noh", en: "wine" },
+      { v: "O o", sound: "OH (more)", speak: "o", word: "solo", phon: "SOH-loh", en: "only / alone" },
+      { v: "U u", sound: "OO (boot)", speak: "u", word: "uno", phon: "OO-noh", en: "one" }
+    ];
+
+    const tenseCards = [
+      {
+        title: "1. Direct Want vs. Polite Request (Crucial in Bars & Offices!)",
+        note: "Use 'Vorrei' (I would like) instead of 'Voglio' when asking for things!",
+        cols: [
+          { badge: "PRESENT (Direct)", it: "Voglio imparare l'italiano.", phon: "VOH-lyoh eem-pah-RAH-reh lee-tah-LYAH-noh.", en: "I want to learn Italian." },
+          { badge: "POLITE (Use Daily!)", it: "Vorrei un caffè, per favore.", phon: "vor-RAY oon kaf-FEH, pehr fah-VOH-reh.", en: "I would like a coffee, please." },
+          { badge: "PAST (Imperfetto)", it: "Volevo chiedere una cosa.", phon: "voh-LEH-voh KYEH-deh-reh OO-nah KOH-zah.", en: "I wanted to ask something." }
+        ]
+      },
+      {
+        title: "2. Can vs. Could (Asking Politely at Work)",
+        note: "'Posso' = Can I | 'Potrei' = Could I (extra polite)",
+        cols: [
+          { badge: "PRESENT", it: "Posso fare una domanda?", phon: "POS-soh FAH-reh OO-nah doh-MAN-dah?", en: "Can I ask a question?" },
+          { badge: "POLITE", it: "Potrei avere il conto?", phon: "poh-TRAY ah-VEH-reh eel KON-toh?", en: "Could I have the bill?" },
+          { badge: "TO OTHERS", it: "Puoi parlare più piano?", phon: "PWOY par-LAH-reh pyoo PYAH-noh?", en: "Can you speak slower?" }
+        ]
+      },
+      {
+        title: "3. Action Verbs: Present vs. Past ('Ho' + -ato / -ito)",
+        note: "For 90% of verbs, Past Tense is 'Ho' (I have) + verb ending in -ato / -ito!",
+        cols: [
+          { badge: "PRESENT", it: "Lavoro come ingegnere.", phon: "lah-VOH-roh KOH-meh een-jeh-NYEH-reh.", en: "I work as an engineer." },
+          { badge: "PAST (Ho + -ato)", it: "Ho lavorato quattro anni.", phon: "OH lah-voh-RAH-toh KWAT-troh AN-nee.", en: "I worked for four years." },
+          { badge: "PAST (Ho + -ito)", it: "Ho capito tutto, grazie!", phon: "OH kah-PEE-toh TOOT-toh, GRAH-tsyeh!", en: "I understood everything, thanks!" }
+        ]
+      },
+      {
+        title: "4. Movement Verbs: Present vs. Past ('Sono' + -ato)",
+        note: "For going/arriving, Italian uses 'Sono' (I am) instead of 'Ho'!",
+        cols: [
+          { badge: "PRESENT", it: "Oggi vado a Bologna.", phon: "OD-jee VAH-doh ah boh-LOH-nyah.", en: "Today I go to Bologna." },
+          { badge: "PAST (Sono + -ato)", it: "Venerdì sono andato a Bolzano.", phon: "veh-nehr-DEE SOH-noh an-DAH-toh ah bol-TSAH-noh.", en: "On Friday I went to Bolzano." },
+          { badge: "PAST (Sono + -ato)", it: "Sono arrivato alle nove.", phon: "SOH-noh ar-ree-VAH-toh AL-leh NOH-veh.", en: "I arrived at nine." }
+        ]
+      }
+    ];
+
+    const soundRules = [
+      { rule: "CI / CE -> 'CH'", desc: "Soft CH like 'church'", examples: [{ it: "Ciao, piacere!", phon: "CHOW, pyah-CHEH-reh" }, { it: "Un cappuccino, per favore.", phon: "oon kap-poo-CHEE-noh, pehr fah-VOH-reh" }] },
+      { rule: "CHI / CHE -> 'K'", desc: "H makes C hard like 'key'", examples: [{ it: "Perché?", phon: "pehr-KEH (why / because)" }, { it: "Chi è?", phon: "KEE EH (who is it?)" }] },
+      { rule: "GI / GE -> 'J'", desc: "Soft J like 'jet'", examples: [{ it: "Buongiorno!", phon: "bwon-JOR-noh" }, { it: "Sono un ingegnere.", phon: "SOH-noh oon een-jeh-NYEH-reh" }] },
+      { rule: "GLI -> 'LYEE'", desc: "Like 'lli' in 'million'", examples: [{ it: "La mia famiglia", phon: "lah MEE-ah fah-MEE-lyah" }, { it: "Voglio imparare", phon: "VOH-lyoh eem-pah-RAH-reh" }] },
+      { rule: "GN -> 'NY'", desc: "Like 'ny' in 'canyon'", examples: [{ it: "Bologna", phon: "boh-LOH-nyah" }, { it: "Ogni giorno", phon: "OH-nyee JOR-noh" }] },
+      { rule: "SCI / SCE -> 'SH'", desc: "Soft SH like 'shoe'", examples: [{ it: "Capisci?", phon: "kah-PEE-shee?" }, { it: "Capisco un po'.", phon: "kah-PEE-skoh oon POH" }] }
+    ];
+
+    const endingPatterns = [
+      { group: "-ARE (-> -a)", base: "abitare (live)", io: ["abit", "o"], tu: ["abit", "i"], lui: ["abit", "a"] },
+      { group: "-ARE (-> -a)", base: "lavorare (work)", io: ["lavor", "o"], tu: ["lavor", "i"], lui: ["lavor", "a"] },
+      { group: "-ARE (-> -a)", base: "parlare (speak)", io: ["parl", "o"], tu: ["parl", "i"], lui: ["parl", "a"] },
+      { group: "-ARE (-> -a)", base: "arrivare (arrive)", io: ["arriv", "o"], tu: ["arriv", "i"], lui: ["arriv", "a"] },
+      { group: "-ARE (-> -a)", base: "cercare (look for)", io: ["cerc", "o"], tu: ["cerch", "i"], lui: ["cerc", "a"] },
+      { group: "-ERE (-> -e)", base: "prendere (take)", io: ["prend", "o"], tu: ["prend", "i"], lui: ["prend", "e"] },
+      { group: "-ERE (-> -e)", base: "vedere (see)", io: ["ved", "o"], tu: ["ved", "i"], lui: ["ved", "e"] },
+      { group: "-IRE (-> -e)", base: "partire (depart)", io: ["part", "o"], tu: ["part", "i"], lui: ["part", "e"] },
+      { group: "-IRE (-isc-)", base: "capire (understand)", io: ["capisc", "o"], tu: ["capisc", "i"], lui: ["capisc", "e"] },
+      { group: "Irregular", base: "essere (be)", io: ["son", "o"], tu: ["se", "i"], lui: ["", "è"] },
+      { group: "Irregular", base: "avere (have)", io: ["h", "o"], tu: ["ha", "i"], lui: ["h", "a"] },
+      { group: "Irregular", base: "stare (feel/stay)", io: ["st", "o"], tu: ["sta", "i"], lui: ["st", "a"] },
+      { group: "Irregular", base: "fare (do/make)", io: ["facci", "o"], tu: ["fa", "i"], lui: ["f", "a"] },
+      { group: "Irregular", base: "andare (go)", io: ["vad", "o"], tu: ["va", "i"], lui: ["v", "a"] }
+    ];
+
+    const d1PowerVerbs = [
+      { id: "v1", verb: "1. ESSERE — To Be", forms: [
+        { form: "Sono", who: "I am", formPhon: "SOH-noh", it: "Sono Muhammad, sono un ingegnere del software.", phon: "SOH-noh Muhammad, SOH-noh oon een-jeh-NYEH-reh del SOFT-wehr.", en: "I am Muhammad, I am a software engineer." },
+        { form: "Sei", who: "You are (colleague)", formPhon: "SAY", it: "Sei nuovo nel team backend?", phon: "SAY NWOH-voh nel team backend?", en: "Are you new in the backend team?" },
+        { form: "È", who: "It / He / She is", formPhon: "EH", it: "Il caffè qui è molto buono!", phon: "eel kaf-FEH kwee EH MOL-toh BWOH-noh!", en: "The coffee here is very good!" }
+      ]},
+      { id: "v2", verb: "2. ABITARE — To Live (In)", forms: [
+        { form: "Abito", who: "I live", formPhon: "AH-bee-toh", it: "Abito a Trento, vicino al centro.", phon: "AH-bee-toh ah TREN-toh, vee-CHEE-noh al CHEN-troh.", en: "I live in Trento, near the center." },
+        { form: "Abiti", who: "You live (colleague)", formPhon: "AH-bee-tee", it: "Dove abiti? Abiti a Torino o a Milano?", phon: "DOH-veh AH-bee-tee? AH-bee-tee ah toh-REE-noh oh ah mee-LAH-noh?", en: "Where do you live? Do you live in Turin or in Milan?" },
+        { form: "Abita", who: "He / She lives", formPhon: "AH-bee-tah", it: "Marco abita a Bologna.", phon: "MAR-koh AH-bee-tah ah boh-LOH-nyah.", en: "Marco lives in Bologna." }
+      ]},
+      { id: "v3", verb: "3. LAVORARE — To Work", forms: [
+        { form: "Lavoro", who: "I work", formPhon: "lah-VOH-roh", it: "Lavoro con Java e il cloud.", phon: "lah-VOH-roh kon JAH-vah eh eel cloud.", en: "I work with Java and the cloud." },
+        { form: "Lavori", who: "You work (colleague)", formPhon: "lah-VOH-ree", it: "Lavori da casa oggi o in ufficio?", phon: "lah-VOH-ree dah KAH-zah OD-jee oh een oof-FEE-choh?", en: "Are you working from home today or in the office?" },
+        { form: "Lavora", who: "He / She works", formPhon: "lah-VOH-rah", it: "Lei lavora nel mio team.", phon: "LAY lah-VOH-rah nel MEE-oh team.", en: "She works in my team." }
+      ]},
+      { id: "v4", verb: "4. VOLERE — Would Like / Want", forms: [
+        { form: "Vorrei", who: "I would like (polite!)", formPhon: "vor-RAY", it: "Vorrei un caffè macchiato, per favore.", phon: "vor-RAY oon kaf-FEH mak-KYAH-toh, pehr fah-VOH-reh.", en: "I would like a caffè macchiato, please." },
+        { form: "Vuoi", who: "Do you want (colleague)", formPhon: "VWOY", it: "Vuoi prendere un caffè adesso?", phon: "VWOY PREN-deh-reh oon kaf-FEH ah-DES-soh?", en: "Do you want to grab a coffee now?" },
+        { form: "Vuole", who: "Polite You / He / She wants", formPhon: "VWOH-leh", it: "Scusi, vuole vedere il documento?", phon: "SKOO-zee, VWOH-leh veh-DEH-reh eel doh-koo-MEN-toh?", en: "Excuse me, do you (polite) want to see the document?" }
+      ]},
+      { id: "v5", verb: "5. POTERE — Can / Be Able To", forms: [
+        { form: "Posso", who: "Can I / I can", formPhon: "POS-soh", it: "Scusi, posso pagare con la carta?", phon: "SKOO-zee, POS-soh pah-GAH-reh kon lah KAR-tah?", en: "Excuse me, can I pay by card?" },
+        { form: "Puoi", who: "Can you (colleague)", formPhon: "PWOY", it: "Puoi parlare un po' più piano, per favore?", phon: "PWOY par-LAH-reh oon POH pyoo PYAH-noh, pehr fah-VOH-reh?", en: "Can you speak a little slower, please?" },
+        { form: "Può", who: "Can you (polite stranger)", formPhon: "PWOH", it: "Scusi, può ripetere, per favore?", phon: "SKOO-zee, PWOH ree-PEH-teh-reh, pehr fah-VOH-reh?", en: "Excuse me, can you (polite) repeat, please?" }
+      ]},
+      { id: "v6", verb: "6. PARLARE — To Speak", forms: [
+        { form: "Parlo", who: "I speak", formPhon: "PAR-loh", it: "Parlo inglese bene e un po' di italiano.", phon: "PAR-loh een-GLEH-zeh BEH-neh eh oon POH dee ee-tah-LYAH-noh.", en: "I speak English well and a little Italian." },
+        { form: "Parli", who: "You speak (colleague)", formPhon: "PAR-lee", it: "Parli anche inglese?", phon: "PAR-lee AN-keh een-GLEH-zeh?", en: "Do you also speak English?" },
+        { form: "Parla", who: "Polite You / He / She speaks", formPhon: "PAR-lah", it: "Scusi, Lei parla inglese?", phon: "SKOO-zee, LAY PAR-lah een-GLEH-zeh?", en: "Excuse me, do you (polite) speak English?" }
+      ]},
+      { id: "v7", verb: "7. AVERE — To Have (Silent H!)", forms: [
+        { form: "Ho", who: "I have", formPhon: "OH", it: "Ho una domanda veloce.", phon: "OH OO-nah doh-MAN-dah veh-LOH-cheh.", en: "I have a quick question." },
+        { form: "Hai", who: "You have (colleague)", formPhon: "EYE", it: "Hai cinque minuti adesso?", phon: "EYE CHEEN-kweh mee-NOO-tee ah-DES-soh?", en: "Do you have five minutes now?" },
+        { form: "Ha", who: "Polite You / He / She has", formPhon: "AH", it: "Scusi, ha il Wi-Fi qui?", phon: "SKOO-zee, AH eel Wi-Fi kwee?", en: "Excuse me, do you (polite) have Wi-Fi here?" }
+      ]},
+      { id: "v8", verb: "8. ANDARE — To Go", forms: [
+        { form: "Vado", who: "I go / I'm going", formPhon: "VAH-doh", it: "Adesso vado in ufficio.", phon: "ah-DES-soh VAH-doh een oof-FEE-choh.", en: "Now I am going to the office." },
+        { form: "Vai", who: "You go (colleague)", formPhon: "VYE", it: "Vai a pranzo adesso?", phon: "VYE ah PRAN-tsoh ah-DES-soh?", en: "Are you going to lunch now?" },
+        { form: "Va", who: "It / He / She goes", formPhon: "VAH", it: "Questo treno va a Bologna?", phon: "KWES-toh TREH-noh VAH ah boh-LOH-nyah?", en: "Does this train go to Bologna?" }
+      ]}
+    ];
+
+    const d1Puzzles = [
+      { id: "p1", en: "Hi! My name is Muhammad and I live in Trento.", tokens: ["Ciao!", "Mi", "chiamo", "Muhammad", "e", "abito", "a", "Trento."], phon: "CHOW! mee KYAH-moh Muhammad eh AH-bee-toh ah TREN-toh." },
+      { id: "p2", en: "I am a software engineer.", tokens: ["Sono", "un", "ingegnere", "del", "software."], phon: "SOH-noh oon een-jeh-NYEH-reh del SOFT-wehr." },
+      { id: "p3", en: "I speak a little Italian, but I want to practice.", tokens: ["Parlo", "un", "po'", "di", "italiano,", "ma", "voglio", "praticare."], phon: "PAR-loh oon POH dee ee-tah-LYAH-noh, mah VOH-lyoh prah-tee-KAH-reh." },
+      { id: "p4", en: "Can you speak a little slower, please? (to a colleague)", tokens: ["Puoi", "parlare", "un", "po'", "più", "piano,", "per", "favore?"], phon: "PWOY par-LAH-reh oon POH pyoo PYAH-noh, pehr fah-VOH-reh?" },
+      { id: "p5", en: "Do you want to grab a coffee? (Office pausa caffè)", tokens: ["Vuoi", "prendere", "un", "caffè?"], phon: "VWOY PREN-deh-reh oon kaf-FEH?" },
+      { id: "p6", en: "I would like a coffee and a glass of water, please.", tokens: ["Vorrei", "un", "caffè", "e", "un", "bicchiere", "d'acqua,", "per", "favore."], phon: "vor-RAY oon kaf-FEH eh oon beek-KYEH-reh DAK-wah, pehr fah-VOH-reh." },
+      { id: "p7", en: "Excuse me, can I pay by card?", tokens: ["Scusi,", "posso", "pagare", "con", "la", "carta?"], phon: "SKOO-zee, POS-soh pah-GAH-reh kon lah KAR-tah?" },
+      { id: "p8", en: "How do you say this in Italian?", tokens: ["Come", "si", "dice", "questo", "in", "italiano?"], phon: "KOH-meh see DEE-cheh KWES-toh een ee-tah-LYAH-noh?" }
+    ];
+
+    const d1Dialogues = [
+      {
+        title: "Scenario A: Office Coffee Machine (Pausa Caffè with a Colleague)",
+        lines: [
+          { speaker: "Colleague", it: "Ciao! Io sono Marco, piacere!", phon: "CHOW! EE-oh SOH-noh MAR-koh, pyah-CHEH-reh!", en: "Hi! I'm Marco, nice to meet you!" },
+          { speaker: "You", it: "Ciao Marco! Piacere, mi chiamo Muhammad.", phon: "CHOW MAR-koh! pyah-CHEH-reh, mee KYAH-moh Muhammad.", en: "Hi Marco! Nice to meet you, my name is Muhammad." },
+          { speaker: "Colleague", it: "Sei nuovo nel team backend?", phon: "SAY NWOH-voh nel team backend?", en: "Are you new on the backend team?" },
+          { speaker: "You", it: "Sì! Sono un ingegnere Java. Abito a Trento.", phon: "SEE! SOH-noh oon een-jeh-NYEH-reh JAH-vah. AH-bee-toh ah TREN-toh.", en: "Yes! I'm a Java engineer. I live in Trento." },
+          { speaker: "You", it: "Parlo ancora un po' di italiano, ma voglio praticare!", phon: "PAR-loh an-KOH-rah oon POH dee ee-tah-LYAH-noh, mah VOH-lyoh prah-tee-KAH-reh!", en: "I still speak a little Italian, but I want to practice!" },
+          { speaker: "Colleague", it: "Bravissimo! Vuoi prendere un caffè?", phon: "brah-VEES-see-moh! VWOY PREN-deh-reh oon kaf-FEH?", en: "Awesome! Do you want to grab a coffee?" },
+          { speaker: "You", it: "Sì, volentieri! Grazie!", phon: "SEE, voh-len-TYEH-ree! GRAH-tsyeh!", en: "Yes, gladly! Thanks!" }
+        ]
+      },
+      {
+        title: "Scenario B: Morning at a Bar in Trento",
+        lines: [
+          { speaker: "You", it: "Buongiorno! Vorrei un cappuccino e un cornetto, per favore.", phon: "bwon-JOR-noh! vor-RAY oon kap-poo-CHEE-noh eh oon kor-NET-toh, pehr fah-VOH-reh.", en: "Good morning! I'd like a cappuccino and a croissant, please." },
+          { speaker: "Barista", it: "Subito! Altro?", phon: "SOO-bee-toh! AL-troh?", en: "Right away! Anything else?" },
+          { speaker: "You", it: "Anche un bicchiere d'acqua, grazie. Posso pagare con la carta?", phon: "AN-keh oon beek-KYEH-reh DAK-wah, GRAH-tsyeh. POS-soh pah-GAH-reh kon lah KAR-tah?", en: "Also a glass of water, thanks. Can I pay by card?" },
+          { speaker: "Barista", it: "Certo, tre euro e venti.", phon: "CHER-toh, treh EH-oo-roh eh VEN-tee.", en: "Of course, three euros twenty." },
+          { speaker: "You", it: "Grazie mille, buona giornata!", phon: "GRAH-tsyeh MEEL-leh, BWOH-nah jor-NAH-tah!", en: "Thanks a lot, have a nice day!" }
+        ]
+      }
+    ];
+
+    // ==================== DAY 2 DATA ====================
+    const negationPairs = [
+      { pos: "Capisco.", neg: "Non capisco.", phon: "non kah-PEE-skoh", en: "I understand -> I don't understand." },
+      { pos: "Lo so.", neg: "Non lo so.", phon: "non loh SOH", en: "I know it -> I don't know." },
+      { pos: "Oggi posso.", neg: "Oggi non posso.", phon: "OD-jee non POS-soh", en: "Today I can -> Today I cannot." },
+      { pos: "Parlo molto italiano.", neg: "Non parlo molto italiano.", phon: "non PAR-loh MOL-toh ee-tah-LYAH-noh", en: "I don't speak much Italian." }
+    ];
+
+    const questionWords = [
+      { q: "Dove / Dov'è...?", phon: "DOH-veh / doh-VEH", mean: "Where / Where is...?", it: "Scusi, dov'è la stazione?", itPhon: "SKOO-zee, doh-VEH lah stah-TSYOH-neh?", en: "Excuse me, where is the station?" },
+      { q: "Quando / A che ora...?", phon: "KWAN-doh / ah keh OH-rah", mean: "When / At what time...?", it: "A che ora parte il treno?", itPhon: "ah keh OH-rah PAR-teh eel TREH-noh?", en: "At what time does the train leave?" },
+      { q: "Quanto...?", phon: "KWAN-toh", mean: "How much...?", it: "Scusi, quanto costa questo?", itPhon: "SKOO-zee, KWAN-toh KOS-tah KWES-toh?", en: "Excuse me, how much does this cost?" },
+      { q: "Cosa / Che...?", phon: "KOH-zah / KEH", mean: "What...?", it: "Ciao! Cosa fai oggi?", itPhon: "CHOW! KOH-zah FYE OD-jee?", en: "Hi! What are you doing today?" },
+      { q: "Come...?", phon: "KOH-meh", mean: "How...?", it: "Ciao Marco, come stai?", itPhon: "CHOW MAR-koh, KOH-meh STYE?", en: "Hi Marco, how are you?" },
+      { q: "Chi...?", phon: "KEE", mean: "Who...?", it: "Chi lavora in ufficio oggi?", itPhon: "KEE lah-VOH-rah een oof-FEE-choh OD-jee?", en: "Who is working in the office today?" },
+      { q: "Perché...?", phon: "pehr-KEH", mean: "Why / Because", it: "Perché abito in Italia!", itPhon: "pehr-KEH AH-bee-toh een ee-TAH-lyah!", en: "Because I live in Italy!" }
+    ];
+
+    const genderTeacherRules = [
+      {
+        id: "gstep-0",
+        badge: "RULE 1: IL -> I (90% of Masculine Words)",
+        why: "Noun ends in -o and starts with a normal consonant (t, b, c, l, m...).",
+        exIt: "il treno -> i treni | il biglietto -> i biglietti",
+        enSpeech: "Rule 1. Most words ending in O are masculine. When they start with a normal consonant, use IL for one, and I for many.",
+        itSamples: ["il treno", "i treni", "il biglietto", "i biglietti"]
+      },
+      {
+        id: "gstep-1",
+        badge: "RULE 2: LA -> LE (90% of Feminine Words)",
+        why: "Noun ends in -a (or -zione) and starts with a consonant.",
+        exIt: "la stanza -> le stanze | la stazione -> le stazioni",
+        enSpeech: "Rule 2. Words ending in A, or ending in ZIONE, are feminine. When they start with a consonant, use LA for one, and LE for many.",
+        itSamples: ["la stanza", "le stanze", "la stazione", "le stazioni"]
+      },
+      {
+        id: "gstep-2",
+        badge: "RULE 3: L' -> GLI or LE (Starts With a Vowel!)",
+        why: "Before A, E, I, O, U, both 'il' and 'la' drop their vowel and become L' so vowels don't clash! Plural: masculine -> GLI, feminine -> LE.",
+        exIt: "l'ufficio -> gli uffici | l'acqua -> le acque",
+        enSpeech: "Rule 3. When any singular word starts with a vowel, IL and LA shorten to L-apostrophe so two vowels do not clash. In plural, masculine uses GLI, and feminine uses LE.",
+        itSamples: ["l'ufficio", "gli uffici", "l'acqua"]
+      },
+      {
+        id: "gstep-3",
+        badge: "RULE 4: LO -> GLI (Masculine Z or S+Consonant)",
+        why: "Saying 'il zaino' or 'il studente' is a tongue-twister! So before Z or S+consonant (st, sp, sc), Italian uses LO (1) and GLI (many).",
+        exIt: "lo zaino -> gli zaini | lo studente -> gli studenti",
+        enSpeech: "Rule 4. Saying il zaino or il studente is awkward for the tongue. So before masculine words starting with Z, or S plus a consonant like S-T, use LO for one, and GLI for many.",
+        itSamples: ["lo zaino", "gli zaini", "lo studente", "gli studenti"]
+      }
+    ];
+
+    const genderPatterns = [
+      { group: "Masculine Consonant (-o -> -i)", artA: "un", artThe: "il -> i", sing: "un biglietto (1 ticket)", plur: "due biglietti (2 tickets)" },
+      { group: "Masculine Z / S+cons (-o -> -i)", artA: "uno", artThe: "lo -> gli", sing: "lo zaino (the backpack)", plur: "gli zaini (the backpacks)" },
+      { group: "Masculine Vowel (-o -> -i)", artA: "un", artThe: "l' -> gli", sing: "l'ufficio (the office)", plur: "gli uffici (the offices)" },
+      { group: "Feminine Consonant (-a -> -e)", artA: "una", artThe: "la -> le", sing: "una stanza (1 room)", plur: "due stanze (2 rooms)" },
+      { group: "Feminine Vowel (-a -> -e)", artA: "un'", artThe: "l' -> le", sing: "l'acqua (the water)", plur: "le acque (the waters)" },
+      { group: "-zione (Always Fem!)", artA: "una", artThe: "la -> le", sing: "la stazione (the station)", plur: "le stazioni (the stations)" }
+    ];
+
+    const genderSampleCards = [
+      { title: "Masculine Example (-o -> -i)", it: "Vorrei un biglietto, o due biglietti per Bologna.", phon: "vor-RAY oon bee-LYET-toh, oh DOO-eh bee-LYET-tee pehr boh-LOH-nyah.", en: "I'd like one ticket, or two tickets to Bologna." },
+      { title: "Feminine Example (-a -> -e)", it: "Cerco una stanza grande, non due stanze piccole.", phon: "CHER-koh OO-nah STAN-tsah GRAN-deh, non DOO-eh STAN-tseh PEEK-koh-leh.", en: "I'm looking for one large room, not two small rooms." },
+      { title: "Vowel Contraction (l'acqua / l'ufficio)", it: "L'ufficio è vicino e l'acqua è fresca.", phon: "loof-FEE-choh EH vee-CHEE-noh eh LAK-wah EH FRES-kah.", en: "Before a vowel, il/la shorten to l' -> l'ufficio (the office), l'acqua (the water)." },
+      { title: "Words Ending in -zione (Always 'la')", it: "La stazione e la soluzione sono facili.", phon: "lah stah-TSYOH-neh eh lah soh-loo-TSYOH-neh SOH-noh FAH-chee-lee.", en: "Every English '-tion' word becomes 'la -zione' (feminine)!" }
+    ];
+
+    const daysOfWeek = [
+      { it: "lunedì", phon: "loo-neh-DEE", en: "Monday", sample: "Lunedì lavoro in ufficio." },
+      { it: "martedì", phon: "mar-teh-DEE", en: "Tuesday", sample: "Martedì studio l'italiano." },
+      { it: "mercoledì", phon: "mehr-koh-leh-DEE", en: "Wednesday", sample: "Mercoledì ho una riunione." },
+      { it: "giovedì", phon: "joh-veh-DEE", en: "Thursday", sample: "Giovedì vado a Trento." },
+      { it: "venerdì", phon: "veh-nehr-DEE", en: "Friday", sample: "Venerdì sono andato a Bolzano." },
+      { it: "sabato", phon: "SAH-bah-toh", en: "Saturday", sample: "Sabato sono libero!" },
+      { it: "domenica", phon: "doh-MEH-nee-kah", en: "Sunday", sample: "Buona domenica!" }
+    ];
+
+    const timeWordsData = [
+      { it: "ieri", phon: "YEH-ree", en: "yesterday", sample: "Ieri ho studiato molto." },
+      { it: "oggi", phon: "OD-jee", en: "today", sample: "Oggi sono a Trento." },
+      { it: "domani", phon: "doh-MAH-nee", en: "tomorrow", sample: "Domani arrivo alle nove." },
+      { it: "stamattina", phon: "stah-mat-TEE-nah", en: "this morning", sample: "Stamattina prendo un caffè." },
+      { it: "stasera", phon: "stah-SEH-rah", en: "this evening / tonight", sample: "Cosa fai stasera?" },
+      { it: "adesso", phon: "ah-DES-soh", en: "right now", sample: "Adesso non posso." },
+      { it: "prima", phon: "PREE-mah", en: "before / earlier", sample: "Prima il caffè, poi il lavoro!" },
+      { it: "dopo", phon: "DOH-poh", en: "after / later ('A dopo!' = See you later)", sample: "Ci vediamo dopo!" }
+    ];
+
+    const d2PowerVerbs = [
+      { id: "d2v1", verb: "1. STARE — To Be Doing / Feel", forms: [
+        { form: "Sto", who: "I am doing / I stay", formPhon: "STOH", it: "Sto molto bene, grazie!", phon: "STOH MOL-toh BEH-neh, GRAH-tsyeh!", en: "I am doing very well, thank you!" },
+        { form: "Stai", who: "You are doing (colleague)", formPhon: "STYE", it: "Ciao! Come stai oggi?", phon: "CHOW! KOH-meh STYE OD-jee?", en: "Hi! How are you doing today?" },
+        { form: "Sta", who: "Polite You / He / She is doing", formPhon: "STAH", it: "Buongiorno, come sta?", phon: "bwon-JOR-noh, KOH-meh STAH?", en: "Good morning, how are you? (polite)" }
+      ]},
+      { id: "d2v2", verb: "2. FARE — To Do / Make (Super Common!)", forms: [
+        { form: "Faccio", who: "I do / I make", formPhon: "FAH-choh", it: "Faccio l'ingegnere del software.", phon: "FAH-choh leen-jeh-NYEH-reh del SOFT-wehr.", en: "I work as a software engineer. (Natural Italian idiom!)" },
+        { form: "Fai", who: "You do (colleague)", formPhon: "FYE", it: "Che lavoro fai? Cosa fai stasera?", phon: "keh lah-VOH-roh FYE? KOH-zah FYE stah-SEH-rah?", en: "What job do you do? What are you doing tonight?" },
+        { form: "Fa", who: "It / He / She does (also Weather!)", formPhon: "FAH", it: "Oggi fa freddo a Trento!", phon: "OD-jee FAH FRED-doh ah TREN-toh!", en: "Today it is cold in Trento! ('fa freddo' / 'fa caldo')" }
+      ]},
+      { id: "d2v3", verb: "3. CAPIRE & SAPERE — Understand & Know", forms: [
+        { form: "Capisco", who: "I understand", formPhon: "kah-PEE-skoh", it: "Scusi, non capisco questa parola.", phon: "SKOO-zee, non kah-PEE-skoh KWES-tah pah-ROH-lah.", en: "Excuse me, I don't understand this word." },
+        { form: "Capisci", who: "Do you understand (colleague)", formPhon: "kah-PEE-shee", it: "Mi capisci quando parlo italiano?", phon: "mee kah-PEE-shee KWAN-doh PAR-loh ee-tah-LYAH-noh?", en: "Do you understand me when I speak Italian?" },
+        { form: "Non lo so", who: "I don't know (survival phrase!)", formPhon: "non loh SOH", it: "Non lo so ancora, vediamo domani.", phon: "non loh SOH an-KOH-rah, veh-DYAH-moh doh-MAH-nee.", en: "I don't know yet, let's see tomorrow." }
+      ]},
+      { id: "d2v4", verb: "4. CERCARE — To Look For", forms: [
+        { form: "Cerco", who: "I look for / I'm looking for", formPhon: "CHER-koh", it: "Cerco una stanza vicino al centro.", phon: "CHER-koh OO-nah STAN-tsah vee-CHEE-noh al CHEN-troh.", en: "I am looking for a room near the center." },
+        { form: "Cerchi", who: "You look for (ch = hard K!)", formPhon: "CHER-kee", it: "Ciao, cosa cerchi?", phon: "CHOW, KOH-zah CHER-kee?", en: "Hi, what are you looking for?" },
+        { form: "Cerca", who: "He / She looks for", formPhon: "CHER-kah", it: "Marco cerca il binario quattro.", phon: "MAR-koh CHER-kah eel bee-NAH-ryoh KWAT-troh.", en: "Marco is looking for platform four." }
+      ]}
+    ];
+
+    const d2Puzzles = [
+      { id: "d2p1", en: "Hi! How are you today?", tokens: ["Ciao!", "Come", "stai", "oggi?"], phon: "CHOW! KOH-meh STYE OD-jee?" },
+      { id: "d2p2", en: "I'm doing very well, thank you, and you?", tokens: ["Sto", "molto", "bene,", "grazie,", "e", "tu?"], phon: "STOH MOL-toh BEH-neh, GRAH-tsyeh, eh TOO?" },
+      { id: "d2p3", en: "Excuse me, where is the train station?", tokens: ["Scusi,", "dov'è", "la", "stazione", "dei", "treni?"], phon: "SKOO-zee, doh-VEH lah stah-TSYOH-neh day TREH-nee?" },
+      { id: "d2p4", en: "At what time does the train to Bologna leave?", tokens: ["A", "che", "ora", "parte", "il", "treno", "per", "Bologna?"], phon: "ah keh OH-rah PAR-teh eel TREH-noh pehr boh-LOH-nyah?" },
+      { id: "d2p5", en: "I don't understand, can you repeat slowly?", tokens: ["Non", "capisco,", "puoi", "ripetere", "piano?"], phon: "non kah-PEE-skoh, PWOY ree-PEH-teh-reh PYAH-noh?" },
+      { id: "d2p6", en: "Excuse me, how much does a ticket cost?", tokens: ["Scusi,", "quanto", "costa", "un", "biglietto?"], phon: "SKOO-zee, KWAN-toh KOS-tah oon bee-LYET-toh?" },
+      { id: "d2p7", en: "What job do you do?", tokens: ["Che", "lavoro", "fai?"], phon: "keh lah-VOH-roh FYE?" },
+      { id: "d2p8", en: "Tomorrow I cannot, I have to work.", tokens: ["Domani", "non", "posso,", "devo", "lavorare."], phon: "doh-MAH-nee non POS-soh, DEH-voh lah-voh-RAH-reh." },
+      { id: "d2p9", en: "I am looking for a room in Bologna.", tokens: ["Cerco", "una", "stanza", "a", "Bologna."], phon: "CHER-koh OO-nah STAN-tsah ah boh-LOH-nyah." },
+      { id: "d2p10", en: "See you tomorrow morning!", tokens: ["Ci", "vediamo", "domani", "mattina!"], phon: "chee veh-DYAH-moh doh-MAH-nee mat-TEE-nah!" }
+    ];
+
+    const d2Dialogues = [
+      {
+        title: "Scenario A: At Trento Train Station (Stazione di Trento)",
+        lines: [
+          { speaker: "You", it: "Buongiorno! Vorrei un biglietto per Bologna, per favore.", phon: "bwon-JOR-noh! vor-RAY oon bee-LYET-toh pehr boh-LOH-nyah, pehr fah-VOH-reh.", en: "Good morning! I'd like a ticket to Bologna, please." },
+          { speaker: "Staff", it: "Solo andata o andata e ritorno?", phon: "SOH-loh an-DAH-tah oh an-DAH-tah eh ree-TOR-noh?", en: "One-way only, or round-trip?" },
+          { speaker: "You", it: "Andata e ritorno, grazie. A che ora parte il prossimo treno?", phon: "an-DAH-tah eh ree-TOR-noh, GRAH-tsyeh. ah keh OH-rah PAR-teh eel PROS-see-moh TREH-noh?", en: "Round-trip, thanks. At what time does the next train leave?" },
+          { speaker: "Staff", it: "Parte alle dieci, dal binario due.", phon: "PAR-teh AL-leh DYEH-chee, dal bee-NAH-ryoh DOO-eh.", en: "It leaves at ten, from platform two." },
+          { speaker: "You", it: "Quanto costa?", phon: "KWAN-toh KOS-tah?", en: "How much does it cost?" },
+          { speaker: "Staff", it: "Trenta euro.", phon: "TREN-tah EH-oo-roh.", en: "Thirty euros." },
+          { speaker: "You", it: "Ecco la carta. Grazie mille!", phon: "EK-koh lah KAR-tah. GRAH-tsyeh MEEL-leh!", en: "Here is my card. Thanks a lot!" }
+        ]
+      },
+      {
+        title: "Scenario B: At a Supermarket in Trento (Al Supermercato)",
+        lines: [
+          { speaker: "You", it: "Scusi, dov'è il pane?", phon: "SKOO-zee, doh-VEH eel PAH-neh?", en: "Excuse me, where is the bread?" },
+          { speaker: "Staff", it: "È lì, a destra.", phon: "EH LEE, ah DES-trah.", en: "It's over there, on the right." },
+          { speaker: "Cashier", it: "Buongiorno! Vuole un sacchetto?", phon: "bwon-JOR-noh! VWOH-leh oon sak-KET-toh?", en: "Good morning! Do you want a shopping bag? (Asked every single time!)" },
+          { speaker: "You", it: "No grazie, ho il mio zaino.", phon: "noh GRAH-tsyeh, OH eel MEE-oh DZAI-noh.", en: "No thanks, I have my backpack." },
+          { speaker: "Cashier", it: "Carta o contanti?", phon: "KAR-tah oh kon-TAN-tee?", en: "Card or cash?" },
+          { speaker: "You", it: "Con la carta, grazie. Buona serata!", phon: "kon lah KAR-tah, GRAH-tsyeh. BWOH-nah seh-RAH-tah!", en: "With card, thanks. Have a nice evening!" }
+        ]
+      }
+    ];
+
+    // ==================== COMPLETE WORD DICTIONARY (100% COVERAGE) ====================
+    const wordMeanings = {
+      "ciao": "hi / bye (informal)", "piacere": "pleasure / nice to meet you!", "un": "a / an / one (masculine)", "una": "a / an / one (feminine)",
+      "cappuccino": "cappuccino", "per": "for / to (destination)", "favore": "favor ('per favore' = please)", "perché": "why / because", "chi": "who",
+      "è": "is / (polite) you are", "buongiorno": "good morning / good day", "sono": "I am (or 'they are')", "sei": "you are / six (6)",
+      "ingegnere": "engineer", "l'ingegnere": "the engineer ('faccio l'ingegnere' = I work as an engineer)", "la": "the (feminine singular)", "le": "the (feminine plural)", "il": "the (masculine singular)", "i": "the (masculine plural)",
+      "mia": "my (feminine)", "mio": "my (masculine)", "famiglia": "family", "voglio": "I want", "imparare": "to learn",
+      "bologna": "Bologna (city)", "ogni": "every / each", "giorno": "day", "capisci": "do you understand? (informal)", "capisco": "I understand",
+      "capisce": "he/she understands (or polite 'you')", "po'": "bit / little ('un po'' = a little)", "muhammad": "Muhammad",
+      "del": "of the (di + il)", "dei": "of the (plural: 'stazione dei treni' = train station)", "dal": "from the (da + il)",
+      "software": "software", "nuovo": "new (masculine)", "nel": "in the (in + il)", "team": "team", "backend": "backend",
+      "caffè": "coffee / espresso", "qui": "here", "lì": "there / over there", "molto": "very / much / a lot",
+      "buono": "good / tasty (masculine)", "buona": "good (feminine)", "abito": "I live", "abiti": "you live", "abita": "he/she lives",
+      "a": "in / at / to", "trento": "Trento (city)", "vicino": "near / close to", "al": "to/near the (a + il)", "centro": "city center",
+      "dove": "where", "dov'è": "where is (dove + è)", "torino": "Turin (city)", "o": "or", "milano": "Milan (city)", "marco": "Marco",
+      "lavoro": "I work / job", "lavori": "you work", "lavora": "he/she works", "lavorare": "to work",
+      "con": "with", "java": "Java", "e": "and", "cloud": "cloud", "da": "from / since / for",
+      "casa": "home / house ('da casa' = from home)", "oggi": "today", "in": "in / to", "ufficio": "office", "l'ufficio": "the office",
+      "lei": "she / polite 'You' (Lei)", "lui": "he", "tu": "you (informal)", "io": "I",
+      "vorrei": "I would like (polite!)", "vuoi": "do you want / you want", "vuole": "do you want (polite) / he-she wants",
+      "macchiato": "espresso with a splash of milk", "prendere": "to take / to grab", "prendo": "I take / I'll have", "prendi": "you take", "prende": "he/she takes",
+      "adesso": "now / right now", "scusi": "excuse me (polite)", "vedere": "to see", "vedo": "I see", "vedi": "you see", "vede": "he/she sees",
+      "vediamo": "we see ('ci vediamo' = see you!)", "ci": "each other / ourselves ('ci vediamo' = we see each other)",
+      "documento": "document", "posso": "can I / I can", "puoi": "can you / you can", "può": "can you (polite) / he-she can",
+      "devo": "I have to / I must", "pagare": "to pay", "carta": "card ('la carta' = bank card)", "contanti": "cash",
+      "parlare": "to speak / to talk", "parlo": "I speak", "parli": "you speak", "parla": "he/she speaks",
+      "più": "more", "piano": "slowly / quietly", "ripetere": "to repeat", "inglese": "English", "bene": "well",
+      "di": "of", "italiano": "Italian", "l'italiano": "Italian (the language)", "italia": "Italy", "anche": "also / too",
+      "ho": "I have (silent H!)", "hai": "you have", "ha": "he/she has / polite 'do you have'",
+      "domanda": "question", "domande": "questions (plural)", "veloce": "quick / fast",
+      "cinque": "five (5)", "minuti": "minutes", "wi-fi": "Wi-Fi", "vado": "I go", "vai": "you go", "va": "it/he/she goes",
+      "pranzo": "lunch", "questo": "this (masculine)", "questa": "this (feminine)", "treno": "train", "treni": "trains (plural)",
+      "mi": "me / myself ('mi chiamo' = my name is; 'mi capisci' = you understand me)", "chiamo": "I call", "ma": "but",
+      "praticare": "to practice", "bicchiere": "drinking glass", "d'acqua": "of water", "acqua": "water", "l'acqua": "the water",
+      "come": "how / as", "si": "one / oneself", "dice": "says ('come si dice' = how do you say)",
+      "sì": "yes", "no": "no", "non": "not / don't / doesn't (negation before verb)", "lo": "it ('non lo so' = I don't know it)",
+      "so": "I know (from 'sapere')", "ancora": "still / yet / again", "bravissimo": "awesome / very good!",
+      "volentieri": "gladly! / with pleasure!", "grazie": "thank you", "cornetto": "Italian croissant", "subito": "right away!",
+      "altro": "anything else? / other", "certo": "of course", "tre": "three (3)", "euro": "euros", "venti": "twenty (20)",
+      "mille": "thousand ('grazie mille' = thanks a lot!)", "giornata": "day ('buona giornata' = have a nice day!)",
+      "serata": "evening ('buona serata' = have a nice evening!)", "mattina": "morning", "stazione": "station", "stazioni": "stations",
+      "zero": "zero (0)", "uno": "one (1)", "due": "two (2)", "quattro": "four (4)", "sette": "seven (7)", "otto": "eight (8)",
+      "nove": "nine (9)", "dieci": "ten (10)", "undici": "eleven (11)", "dodici": "twelve (12)", "tredici": "thirteen (13)",
+      "quattordici": "fourteen (14)", "quindici": "fifteen (15)", "sedici": "sixteen (16)", "diciassette": "seventeen (17)",
+      "diciotto": "eighteen (18)", "diciannove": "nineteen (19)", "ventuno": "twenty-one (21)", "trenta": "thirty (30)",
+      "quaranta": "forty (40)", "cinquanta": "fifty (50)", "sessanta": "sixty (60)", "settanta": "seventy (70)",
+      "ottanta": "eighty (80)", "cento": "one hundred (100)", "ticket": "ticket", "web": "web", "extra": "extra", "yogurt": "yogurt",
+      "vino": "wine", "solo": "only / alone ('solo andata' = one-way)", "volevo": "I wanted", "chiedere": "to ask",
+      "cosa": "what / thing", "che": "what / which ('che lavoro' = what job; 'a che ora' = at what time)",
+      "ora": "hour / time ('a che ora' = at what time)", "fare": "to do / to make", "faccio": "I do / I work as",
+      "fai": "you do / you make", "fa": "he/she/it does ('fa freddo' = it's cold)", "freddo": "cold",
+      "potrei": "could I / I could", "avere": "to have", "conto": "bill / check", "lavorato": "worked", "anni": "years",
+      "capito": "understood", "tutto": "everything", "andato": "went", "bolzano": "Bolzano (city)", "arrivato": "arrived",
+      "alle": "at (clock hour)", "arrivo": "I arrive / I'll arrive", "arrivi": "you arrive", "arriva": "it/he/she arrives",
+      "parto": "I depart", "parti": "you depart", "parte": "departs / leaves", "prossimo": "next ('il prossimo treno' = the next train)",
+      "quando": "when", "quanto": "how much", "costa": "costs ('quanto costa?' = how much does it cost?)",
+      "sto": "I am doing / I feel / I stay", "stai": "you are doing ('come stai?' = how are you?)", "sta": "he/she/polite-you is doing",
+      "parola": "word", "cerco": "I am looking for", "cerchi": "you are looking for", "cerca": "he/she is looking for",
+      "stanza": "room", "stanze": "rooms (plural)", "grande": "big / large", "piccole": "small (feminine plural)",
+      "biglietto": "ticket", "biglietti": "tickets (plural)", "binario": "train platform / track",
+      "fresca": "fresh / cool", "soluzione": "solution", "facili": "easy (plural)",
+      "mese": "month", "mesi": "months (plural)", "studiato": "studied", "studio": "I study",
+      "lunedì": "Monday", "martedì": "Tuesday", "mercoledì": "Wednesday", "giovedì": "Thursday", "venerdì": "Friday",
+      "sabato": "Saturday", "domenica": "Sunday", "riunione": "meeting", "libero": "free / available",
+      "ieri": "yesterday", "domani": "tomorrow", "stamattina": "this morning", "stasera": "this evening / tonight",
+      "prima": "before / first", "poi": "then / after", "dopo": "later / after ('a dopo!' = see you later!)",
+      "andata": "outbound ('solo andata' = one-way; 'andata e ritorno' = round-trip)", "ritorno": "return",
+      "ecco": "here is / here you go!", "pane": "bread", "destra": "right ('a destra' = on the right)",
+      "sacchetto": "shopping bag", "zaino": "backpack", "zaini": "backpacks (plural)",
+      "lo": "the (masculine before Z or S+consonant: 'lo zaino', 'lo studente') / it",
+      "gli": "the (masculine plural before vowels, Z, or S+consonant: 'gli uffici', 'gli studenti')",
+      "uffici": "offices (plural)", "acque": "waters (plural)",
+      "studente": "student (masculine)", "studenti": "students (plural)"
+    };
+
+    // ==================== STATE & STORAGE ====================
+    let currentDay = 2;
+    let mastered = {};
+    try { const r = window.localStorage.getItem("it_trainer_mastered"); if (r) mastered = JSON.parse(r); } catch (e) {}
+    function saveProgress() { try { window.localStorage.setItem("it_trainer_mastered", JSON.stringify(mastered)); } catch (e) {} }
+    function updateProgress() {
+      const count = Object.values(mastered).filter(Boolean).length;
+      document.getElementById("progressBadge").textContent = count + " Mastered";
+      saveProgress();
+    }
+
+    let showVerbEn = true;
+    let showDiagEn = true;
+    let itVoice = null;
+    let availableItVoices = [];
+    let chainToken = 0;
+    let chainTimer = null;
+    let seqMode = null;
+    let highlightedCardId = null;
+    let drillTimer = null;
+    let drillRunning = false;
+
+    // ==================== VOICE ENGINE ====================
+    function isItalianVoice(v) {
+      if (!v || !v.lang) return false;
+      const norm = v.lang.replace("_", "-").toLowerCase();
+      return norm === "it" || norm.startsWith("it-");
+    }
+    function scoreItalianVoice(v) {
+      const n = (v.name || "").toLowerCase();
+      if (n.includes("google") && n.includes("italiano")) return 100;
+      if (n.includes("premium") || n.includes("enhanced") || n.includes("natural")) return 90;
+      if (n.includes("federica") || n.includes("luca")) return 85;
+      if (n.includes("alice")) return 75;
+      return 50;
+    }
+    function loadVoices() {
+      const sel = document.getElementById("voiceSelect");
+      try {
+        if (!("speechSynthesis" in window)) { sel.innerHTML = `<option>Open index.html in Chrome</option>`; return; }
+        const all = window.speechSynthesis.getVoices() || [];
+        if (all.length === 0) return;
+        availableItVoices = all.filter(isItalianVoice).sort((a, b) => scoreItalianVoice(b) - scoreItalianVoice(a));
+        sel.innerHTML = "";
+        if (availableItVoices.length > 0) {
+          availableItVoices.forEach((v, idx) => {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `IT: ${v.name} (${v.lang})`;
+            sel.appendChild(opt);
+          });
+          if (!itVoice || !isItalianVoice(itVoice)) itVoice = availableItVoices[0];
+          const ai = availableItVoices.findIndex(v => v.name === itVoice.name);
+          if (ai >= 0) sel.value = String(ai);
+        } else {
+          sel.innerHTML = `<option value="-1">No IT voice here — open in Chrome!</option>`;
+          itVoice = null;
+        }
+      } catch (e) {}
+    }
+    document.getElementById("voiceSelect").addEventListener("change", (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (idx >= 0 && availableItVoices[idx]) itVoice = availableItVoices[idx];
+    });
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      let tries = 0;
+      const poll = setInterval(() => { tries++; if (!itVoice) loadVoices(); if (itVoice || tries >= 12) clearInterval(poll); }, 250);
+    }
+
+    function ensureItalianVoice() { if (!itVoice) loadVoices(); return itVoice; }
+
+    function showToast(label, text, phon, meta) {
+      const banner = document.getElementById("speechToast");
+      banner.classList.remove("hidden");
+      document.getElementById("toastLabel").textContent = label + " ";
+      document.getElementById("toastText").textContent = text;
+      document.getElementById("toastPhon").textContent = phon ? "(" + phon + ")" : "";
+      document.getElementById("toastMeta").textContent = meta || "";
+    }
+
+    const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+
+    function cancelCalmChain() {
+      chainToken++;
+      if (chainTimer) clearTimeout(chainTimer);
+      try {
+        if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+
+    function speakIt(text, rate, phon) {
+      cancelCalmChain();
+      const voice = ensureItalianVoice();
+      const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
+      if (!voice && (!isMobileDevice && allLoaded > 0)) {
+        showToast("NO ITALIAN VOICE IN EDITOR:", text, phon || "", "Open italian-learning/index.html in Google Chrome!");
+        return;
+      }
+      showToast(rate < 0.75 ? "SLOW:" : "SPEAKING:", text, phon || "", voice ? ("Voice: " + voice.name) : "it-IT Mobile Voice");
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        if (voice) u.voice = voice;
+        u.lang = ((voice && voice.lang) ? voice.lang : "it-IT").replace("_", "-");
+        u.rate = rate || 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playCalmChain(steps, toastTitle, toastPhon, onComplete) {
+      const voice = ensureItalianVoice();
+      const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
+      if (!voice && (!isMobileDevice && allLoaded > 0)) {
+        showToast("NO ITALIAN VOICE IN EDITOR:", toastTitle, toastPhon || "", "Open italian-learning/index.html in Google Chrome!");
+        return;
+      }
+      cancelCalmChain();
+      const myToken = chainToken;
+      showToast("LISTEN & REPEAT:", toastTitle, toastPhon || "", voice ? ("Voice: " + voice.name) : "it-IT Mobile Voice");
+      function runIdx(i) {
+        if (myToken !== chainToken) return;
+        if (i >= steps.length) { if (onComplete) onComplete(); return; }
+        const st = steps[i];
+        const u = new SpeechSynthesisUtterance(st.text);
+        if (voice) u.voice = voice;
+        u.lang = ((voice && voice.lang) ? voice.lang : "it-IT").replace("_", "-");
+        u.rate = st.rate || 0.75;
+        u.onend = () => { if (myToken === chainToken) chainTimer = setTimeout(() => runIdx(i + 1), st.pauseMs || 0); };
+        u.onerror = () => { if (myToken === chainToken) chainTimer = setTimeout(() => runIdx(i + 1), 300); };
+        window.speechSynthesis.speak(u);
+      }
+      runIdx(0);
+    }
+
+    // ==================== WORD CLICK & POPOVER ====================
+    function cleanWordForSpeech(token) {
+      return (token || "").replace(/^[.,!?;:"()«»…]+|[.,!?;:"()«»…]+$/g, "");
+    }
+    function lookupMeaning(word) {
+      const low = (word || "").toLowerCase();
+      if (wordMeanings[low]) return wordMeanings[low];
+      const stripped = low.replace(/^['’]+|['’]+$/g, "");
+      return wordMeanings[stripped] || "Italian word";
+    }
+    function renderClickableWords(sentence) {
+      return (sentence || "").split(/(\s+)/).map(part => {
+        if (!part || /^\s+$/.test(part)) return part;
+        const clean = cleanWordForSpeech(part);
+        if (!clean) return part;
+        const attr = clean.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        const txt = part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<span data-speak-word="${attr}" class="cursor-pointer rounded px-0.5 underline decoration-dotted underline-offset-4 hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors">${txt}</span>`;
+      }).join("");
+    }
+
+    let currentPopWord = "";
+    function showWordPopover(targetEl, word) {
+      currentPopWord = word;
+      const pop = document.getElementById("wordPopover");
+      document.getElementById("popWord").textContent = word;
+      document.getElementById("popMeaning").textContent = lookupMeaning(word);
+      pop.classList.remove("hidden");
+      const rect = targetEl.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      let top = rect.top - popRect.height - 8;
+      if (top < 8) top = rect.bottom + 8;
+      let left = Math.max(10, Math.min(rect.left + rect.width / 2 - popRect.width / 2, window.innerWidth - popRect.width - 10));
+      pop.style.top = top + "px";
+      pop.style.left = left + "px";
+    }
+    function hideWordPopover() { document.getElementById("wordPopover").classList.add("hidden"); }
+    document.getElementById("popSlowBtn").addEventListener("click", (e) => { e.stopPropagation(); if (currentPopWord) speakIt(currentPopWord, 0.62, lookupMeaning(currentPopWord)); });
+    document.getElementById("popCloseBtn").addEventListener("click", (e) => { e.stopPropagation(); hideWordPopover(); });
+    window.addEventListener("scroll", hideWordPopover, true);
+
+    // ==================== SEQUENCES & HANDS-FREE DRILL ====================
+    function clearCardHighlight() {
+      if (highlightedCardId) {
+        const el = document.getElementById(highlightedCardId);
+        if (el) el.classList.remove("ring-2", "ring-[var(--primary)]");
+        highlightedCardId = null;
+      }
+    }
+    function highlightCard(id) {
+      clearCardHighlight();
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("ring-2", "ring-[var(--primary)]");
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        highlightedCardId = id;
+      }
+    }
+    let teacherRunning = false;
+
+    function findEnglishVoice() {
+      try {
+        const all = window.speechSynthesis.getVoices() || [];
+        return all.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && (v.name.includes("Samantha") || v.name.includes("Google US")))
+            || all.find(v => v.lang && v.lang.toLowerCase().startsWith("en"))
+            || null;
+      } catch (e) { return null; }
+    }
+
+    function stopTeacherLesson() {
+      teacherRunning = false;
+      cancelCalmChain();
+      clearCardHighlight();
+      const b = document.getElementById("teacherGenderBtn");
+      if (b) b.textContent = "Play Spoken Teacher Lesson (90s)";
+    }
+
+    function toggleGenderTeacherLesson() {
+      if (teacherRunning) {
+        stopTeacherLesson();
+        return;
+      }
+      stopSequence();
+      stopAudioDrill();
+      const itV = ensureItalianVoice();
+      if (!itV) {
+        showToast("NO VOICE IN EDITOR:", "Open italian-learning/index.html in Google Chrome for the Spoken Teacher Lesson!", "", "");
+        return;
+      }
+      const enV = findEnglishVoice();
+      teacherRunning = true;
+      document.getElementById("teacherGenderBtn").textContent = "Stop Teacher Lesson";
+
+      // Build mixed EN + IT utterance queue with card highlights
+      const queue = [];
+      genderTeacherRules.forEach(rule => {
+        queue.push({ lang: "en-US", voice: enV, text: rule.enSpeech, rate: 0.96, pauseMs: 450, cardId: rule.id, title: rule.badge });
+        rule.itSamples.forEach((sample, sIdx) => {
+          queue.push({ lang: itV.lang || "it-IT", voice: itV, text: sample, rate: 0.74, pauseMs: sIdx === rule.itSamples.length - 1 ? 1100 : 500, cardId: rule.id, title: `${rule.badge}: ${sample}` });
+        });
+      });
+
+      cancelCalmChain();
+      const myToken = chainToken;
+      function runQ(i) {
+        if (!teacherRunning || myToken !== chainToken || i >= queue.length) {
+          stopTeacherLesson();
+          return;
+        }
+        const item = queue[i];
+        highlightCard(item.cardId);
+        showToast("TEACHER LESSON:", item.title, "", item.lang.startsWith("en") ? "Explaining rule in English..." : "Listen & repeat Italian!");
+        const u = new SpeechSynthesisUtterance(item.text);
+        u.lang = item.lang;
+        if (item.voice) u.voice = item.voice;
+        u.rate = item.rate;
+        u.onend = () => { if (teacherRunning && myToken === chainToken) chainTimer = setTimeout(() => runQ(i + 1), item.pauseMs); };
+        u.onerror = () => { if (teacherRunning && myToken === chainToken) chainTimer = setTimeout(() => runQ(i + 1), 300); };
+        window.speechSynthesis.speak(u);
+      }
+      runQ(0);
+    }
+
+    function stopSequence() {
+      if (teacherRunning) stopTeacherLesson();
+      seqMode = null;
+      cancelCalmChain();
+      clearCardHighlight();
+      const labels = {
+        playAllAlphaBtn: "Play All Alphabet",
+        playAllNumBtn: "Play All 0–20",
+        playAllTensBtn: "Play Tens (21–100)",
+        playAllDaysBtn: "Play All Days",
+        playAllTimeBtn: "Play All Time Words"
+      };
+      Object.keys(labels).forEach(id => { const b = document.getElementById(id); if (b) b.textContent = labels[id]; });
+    }
+    function startSequence(mode) {
+      if (seqMode === mode) { stopSequence(); return; }
+      stopAudioDrill();
+      stopSequence();
+      if (!ensureItalianVoice()) {
+        showToast("NO ITALIAN VOICE IN EDITOR:", "Open italian-learning/index.html in Chrome!", "", "");
+        return;
+      }
+      seqMode = mode;
+      const stopLabels = { alpha: ["playAllAlphaBtn", "Stop Alphabet"], numbers: ["playAllNumBtn", "Stop 0–20"], tens: ["playAllTensBtn", "Stop Tens"], days: ["playAllDaysBtn", "Stop Days"], timewords: ["playAllTimeBtn", "Stop Time Words"] };
+      if (stopLabels[mode]) document.getElementById(stopLabels[mode][0]).textContent = stopLabels[mode][1];
+      runSeqStep(mode, 0);
+    }
+    function runSeqStep(mode, idx) {
+      if (seqMode !== mode) return;
+      const map = { alpha: [alphabetData, "alpha-card-"], numbers: [numbersData, "num-card-"], tens: [tensData, "ten-card-"], days: [daysOfWeek, "day-card-"], timewords: [timeWordsData, "time-card-"] };
+      const [list, prefix] = map[mode];
+      if (idx >= list.length) { stopSequence(); return; }
+      const item = list[idx];
+      highlightCard(prefix + idx);
+      if (mode === "alpha") {
+        playCalmChain([
+          { text: item.nameIt, rate: 0.75, pauseMs: 550 },
+          { text: item.word, rate: 0.75, pauseMs: 2000 }
+        ], `${item.letter} -> ${item.nameIt}, ${item.word} (${item.wordEn})`, item.phon, () => { if (seqMode === mode) runSeqStep(mode, idx + 1); });
+      } else if (mode === "days" || mode === "timewords") {
+        playCalmChain([
+          { text: item.it, rate: 0.75, pauseMs: 550 },
+          { text: item.sample, rate: 0.80, pauseMs: 2200 }
+        ], `${item.it} (${item.en}) -> ${item.sample}`, item.phon, () => { if (seqMode === mode) runSeqStep(mode, idx + 1); });
+      } else {
+        playCalmChain([
+          { text: item.it, rate: 0.75, pauseMs: 1800 }
+        ], `${item.num} -> ${item.it}`, item.phon, () => { if (seqMode === mode) runSeqStep(mode, idx + 1); });
+      }
+    }
+
+    function stopAudioDrill() {
+      drillRunning = false;
+      if (drillTimer) clearTimeout(drillTimer);
+      cancelCalmChain();
+      document.getElementById("drillBtn").textContent = "Start Hands-Free Drill";
+    }
+    function toggleAudioDrill() {
+      if (drillRunning) { stopAudioDrill(); return; }
+      stopSequence();
+      const activePuzzles = currentDay === 1 ? d1Puzzles : d2Puzzles;
+      drillRunning = true;
+      document.getElementById("drillBtn").textContent = "Stop Drill";
+      function step(i) {
+        if (!drillRunning || i >= activePuzzles.length) { stopAudioDrill(); return; }
+        const p = activePuzzles[i];
+        const s = p.tokens.join(" ");
+        playCalmChain([
+          { text: s, rate: 0.70, pauseMs: 3000 },
+          { text: s, rate: 0.92, pauseMs: 2800 }
+        ], `DAY ${currentDay} DRILL (${i + 1}/${activePuzzles.length}): ${s}`, p.phon, () => { if (drillRunning) step(i + 1); });
+      }
+      step(0);
+    }
+
+    // ==================== REUSABLE RENDERERS ====================
+    function renderVerbCards(containerId, verbList) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = "";
+      verbList.forEach(v => {
+        const isDone = !!mastered[v.id];
+        const card = document.createElement("div");
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3";
+
+        const head = document.createElement("div");
+        head.className = "flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]";
+        const title = document.createElement("div");
+        title.className = "font-bold text-sm sm:text-base text-[var(--primary)]";
+        title.textContent = v.verb;
+        const mBtn = document.createElement("button");
+        mBtn.type = "button";
+        mBtn.className = "px-2.5 py-1 text-xs rounded border border-[var(--border)] font-semibold cursor-pointer " + (isDone ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]");
+        mBtn.textContent = isDone ? "Mastered" : "Mark Mastered";
+        mBtn.addEventListener("click", () => { mastered[v.id] = !mastered[v.id]; updateProgress(); renderAllVerbs(); });
+        head.appendChild(title); head.appendChild(mBtn); card.appendChild(head);
+
+        const rowsWrap = document.createElement("div");
+        rowsWrap.className = "grid grid-cols-1 sm:grid-cols-3 gap-3";
+        v.forms.forEach(f => {
+          const box = document.createElement("div");
+          box.className = "p-3 rounded-lg border border-[var(--border)] bg-[var(--secondary)] flex flex-col justify-between space-y-2";
+          const top = document.createElement("div");
+          top.className = "space-y-1";
+          top.innerHTML = `
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-bold text-sm sm:text-base text-[var(--foreground)]">${renderClickableWords(f.form)}</span>
+              <span class="font-mono text-xs text-[var(--muted-foreground)]">${f.formPhon}</span>
+            </div>
+            ${showVerbEn ? `<div class="text-xs font-semibold text-[var(--primary)]">${f.who}</div>` : ""}
+            <div class="pt-1.5 border-t border-[var(--border)] space-y-1">
+              <div class="text-xs sm:text-sm font-semibold leading-relaxed">${renderClickableWords(f.it)}</div>
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">${f.phon}</div>
+              ${showVerbEn ? `<div class="text-xs text-[var(--muted-foreground)]">${f.en}</div>` : ""}
+            </div>`;
+          const actions = document.createElement("div");
+          actions.className = "flex gap-1.5 pt-1";
+          const bNorm = document.createElement("button");
+          bNorm.type = "button"; bNorm.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] font-medium cursor-pointer"; bNorm.textContent = "Normal";
+          bNorm.addEventListener("click", () => speakIt(f.it, 0.94, f.phon));
+          const bSlow = document.createElement("button");
+          bSlow.type = "button"; bSlow.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] font-medium cursor-pointer"; bSlow.textContent = "Slow";
+          bSlow.addEventListener("click", () => speakIt(f.it, 0.68, f.phon));
+          actions.appendChild(bNorm); actions.appendChild(bSlow);
+          box.appendChild(top); box.appendChild(actions); rowsWrap.appendChild(box);
+        });
+        card.appendChild(rowsWrap);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDialoguesList(containerId, list) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      list.forEach(d => {
+        const box = document.createElement("div");
+        box.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3";
+        const heading = document.createElement("h2");
+        heading.className = "font-bold text-sm sm:text-base text-[var(--primary)]";
+        heading.textContent = d.title;
+        box.appendChild(heading);
+        const rows = document.createElement("div");
+        rows.className = "space-y-2";
+        d.lines.forEach(line => {
+          const isYou = line.speaker === "You";
+          const row = document.createElement("div");
+          row.className = "p-3 rounded-lg border border-[var(--border)] space-y-1 " + (isYou ? "bg-[var(--secondary)]" : "");
+          const top = document.createElement("div");
+          top.className = "flex flex-wrap items-center justify-between gap-2";
+          top.innerHTML = `<span class="text-xs font-bold uppercase tracking-wide ${isYou ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${line.speaker}</span>`;
+          const btns = document.createElement("div");
+          btns.className = "flex gap-1.5";
+          const bN = document.createElement("button"); bN.type = "button"; bN.className = "px-2.5 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer"; bN.textContent = "Normal";
+          bN.addEventListener("click", () => speakIt(line.it, 0.94, line.phon));
+          const bS = document.createElement("button"); bS.type = "button"; bS.className = "px-2.5 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer"; bS.textContent = "Slow";
+          bS.addEventListener("click", () => speakIt(line.it, 0.68, line.phon));
+          btns.appendChild(bN); btns.appendChild(bS); top.appendChild(btns); row.appendChild(top);
+
+          const itDiv = document.createElement("div");
+          itDiv.className = "font-semibold text-sm leading-relaxed";
+          itDiv.innerHTML = renderClickableWords(line.it);
+          row.appendChild(itDiv);
+
+          const phDiv = document.createElement("div");
+          phDiv.className = "text-xs font-mono text-[var(--muted-foreground)]";
+          phDiv.textContent = line.phon;
+          row.appendChild(phDiv);
+
+          if (showDiagEn) {
+            const enDiv = document.createElement("div");
+            enDiv.className = "text-xs text-[var(--muted-foreground)]";
+            enDiv.textContent = line.en;
+            row.appendChild(enDiv);
+          }
+          rows.appendChild(row);
+        });
+        box.appendChild(rows);
+        container.appendChild(box);
+      });
+    }
+
+    function createBuilderWidget(mountId, puzzleList) {
+      let idx = 0, selected = [], bank = [];
+      const mount = document.getElementById(mountId);
+      mount.innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="b-counter text-xs font-mono text-[var(--muted-foreground)]"></span>
+            <div class="flex gap-2">
+              <button type="button" class="b-prev px-2.5 py-1 text-xs rounded border border-[var(--border)] cursor-pointer">Prev</button>
+              <button type="button" class="b-next px-2.5 py-1 text-xs rounded border border-[var(--border)] cursor-pointer">Next</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Say &amp; Build in Italian:</div>
+            <div class="b-prompt text-base sm:text-lg font-bold"></div>
+            <div class="b-hint text-xs text-[var(--muted-foreground)] font-mono"></div>
+          </div>
+          <div class="b-zone min-h-[56px] p-3 rounded-lg border-2 border-dashed border-[var(--border)] flex flex-wrap gap-2 items-center"></div>
+          <div class="b-bank flex flex-wrap gap-2"></div>
+          <div class="b-fb hidden p-3 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs space-y-1"></div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+            <button type="button" class="b-clear px-3 py-1.5 text-xs rounded border border-[var(--border)] font-medium cursor-pointer">Clear</button>
+            <button type="button" class="b-norm px-3 py-1.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Hear Normal</button>
+            <button type="button" class="b-slow px-3 py-1.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Hear Slow</button>
+            <button type="button" class="b-ans px-3 py-1.5 text-xs rounded border border-[var(--border)] font-medium ml-auto cursor-pointer">Show Answer</button>
+          </div>
+        </div>`;
+      const q = sel => mount.querySelector(sel);
+      function load(i) {
+        idx = i; selected = [];
+        const p = puzzleList[idx];
+        bank = p.tokens.map((word, k) => ({ word, k })).sort(() => Math.random() - 0.5);
+        q(".b-counter").textContent = `Sentence ${idx + 1} of ${puzzleList.length}`;
+        q(".b-prompt").textContent = p.en;
+        q(".b-hint").textContent = "Sound cue: " + p.phon;
+        q(".b-fb").classList.add("hidden");
+        draw();
+      }
+      function draw() {
+        const zone = q(".b-zone"), bankEl = q(".b-bank"), p = puzzleList[idx];
+        zone.innerHTML = ""; bankEl.innerHTML = "";
+        if (selected.length === 0) {
+          zone.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">Click Italian word tiles below in order...</span>`;
+        } else {
+          selected.forEach((bPos, sPos) => {
+            const b = document.createElement("button"); b.type = "button";
+            b.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+            b.textContent = bank[bPos].word;
+            b.addEventListener("click", () => { selected.splice(sPos, 1); q(".b-fb").classList.add("hidden"); draw(); });
+            zone.appendChild(b);
+          });
+        }
+        bank.forEach((item, bPos) => {
+          const used = selected.includes(bPos);
+          const b = document.createElement("button"); b.type = "button"; b.disabled = used;
+          b.className = used ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm border border-[var(--border)] opacity-30 cursor-not-allowed"
+                             : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer";
+          b.textContent = item.word;
+          b.addEventListener("click", () => {
+            const cw = cleanWordForSpeech(item.word);
+            speakIt(cw || item.word, 0.90, lookupMeaning(cw));
+            selected.push(bPos); draw();
+            if (selected.length === p.tokens.length) {
+              const built = selected.map(x => bank[x].word).join(" ");
+              const target = p.tokens.join(" ");
+              const fb = q(".b-fb"); fb.classList.remove("hidden");
+              if (built === target) {
+                mastered[p.id] = true; updateProgress();
+                fb.innerHTML = `<div class="font-bold text-sm">Bravissimo! Click any word or repeat 3x:</div><div class="font-semibold text-sm">${renderClickableWords(target)}</div><div class="font-mono text-[var(--muted-foreground)]">${p.phon}</div>`;
+                speakIt(target, 0.92, p.phon);
+              } else {
+                fb.innerHTML = `<div class="font-bold">Almost! Click a placed word above to adjust order.</div><div class="text-[var(--muted-foreground)]">${built}</div>`;
+              }
+            }
+          });
+          bankEl.appendChild(b);
+        });
+      }
+      q(".b-prev").addEventListener("click", () => load((idx - 1 + puzzleList.length) % puzzleList.length));
+      q(".b-next").addEventListener("click", () => load((idx + 1) % puzzleList.length));
+      q(".b-clear").addEventListener("click", () => load(idx));
+      q(".b-norm").addEventListener("click", () => speakIt(puzzleList[idx].tokens.join(" "), 0.94, puzzleList[idx].phon));
+      q(".b-slow").addEventListener("click", () => speakIt(puzzleList[idx].tokens.join(" "), 0.68, puzzleList[idx].phon));
+      q(".b-ans").addEventListener("click", () => {
+        const p = puzzleList[idx], fb = q(".b-fb"); fb.classList.remove("hidden");
+        fb.innerHTML = `<div class="font-bold">Target Sentence (click any word):</div><div class="font-semibold text-sm">${renderClickableWords(p.tokens.join(" "))}</div><div class="font-mono text-[var(--muted-foreground)]">${p.phon}</div>`;
+        speakIt(p.tokens.join(" "), 0.85, p.phon);
+      });
+      load(0);
+    }
+
+    // ==================== RENDER DAY 1 SPECIFIC ====================
+    function renderDay1Foundations() {
+      const aGrid = document.getElementById("alphabetGrid");
+      aGrid.innerHTML = "";
+      alphabetData.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.id = "alpha-card-" + idx;
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5 flex flex-col justify-between transition-all";
+        const top = document.createElement("div");
+        top.className = "flex items-center justify-between gap-2";
+        const lBtn = document.createElement("button"); lBtn.type = "button";
+        lBtn.className = "px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm cursor-pointer";
+        lBtn.textContent = item.letter;
+        lBtn.addEventListener("click", () => {
+          stopSequence(); stopAudioDrill();
+          playCalmChain([{ text: item.nameIt, rate: 0.75, pauseMs: 550 }, { text: item.word, rate: 0.75, pauseMs: 0 }], `${item.letter}: "${item.nameIt}" — ${item.word}`, item.phon);
+        });
+        const sp = document.createElement("span"); sp.className = "font-mono text-xs text-[var(--muted-foreground)]"; sp.textContent = `"${item.nameIt}"`;
+        top.appendChild(lBtn); top.appendChild(sp);
+        const ex = document.createElement("div");
+        ex.className = "text-xs pt-1 border-t border-[var(--border)] flex items-center justify-between gap-1";
+        ex.innerHTML = `<span class="font-semibold">${renderClickableWords(item.word)}</span><span class="text-[var(--muted-foreground)]">${item.wordEn}</span>`;
+        card.appendChild(top); card.appendChild(ex); aGrid.appendChild(card);
+      });
+
+      const nGrid = document.getElementById("numbersGrid"); nGrid.innerHTML = "";
+      numbersData.forEach((n, idx) => {
+        const card = document.createElement("div"); card.id = "num-card-" + idx;
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between gap-2 transition-all";
+        card.innerHTML = `<div><div class="flex items-baseline gap-2"><span class="font-bold text-base text-[var(--primary)]">${n.num}</span><span class="font-bold text-sm">${renderClickableWords(n.it)}</span></div><div class="font-mono text-xs text-[var(--muted-foreground)]">${n.phon}</div></div>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "px-2 py-1 text-xs rounded bg-[var(--secondary)] cursor-pointer"; b.textContent = "Play";
+        b.addEventListener("click", () => speakIt(n.it, 0.80, n.phon));
+        card.appendChild(b); nGrid.appendChild(card);
+      });
+
+      const tGrid = document.getElementById("tensGrid"); tGrid.innerHTML = "";
+      tensData.forEach((n, idx) => {
+        const box = document.createElement("div"); box.id = "ten-card-" + idx;
+        box.className = "p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-between gap-2 transition-all";
+        box.innerHTML = `<div><span class="font-bold text-xs text-[var(--primary)] mr-1">${n.num}</span><span class="font-semibold text-xs">${renderClickableWords(n.it)}</span></div>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "px-2 py-0.5 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; b.textContent = "Play";
+        b.addEventListener("click", () => speakIt(n.it, 0.80, n.phon));
+        box.appendChild(b); tGrid.appendChild(box);
+      });
+
+      const vGrid = document.getElementById("vowelGrid"); vGrid.innerHTML = "";
+      vowelsData.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5 text-center";
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "w-full py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-base cursor-pointer";
+        btn.textContent = item.v;
+        btn.addEventListener("click", () => speakIt(item.speak, 0.75, item.sound));
+        const ex = document.createElement("div"); ex.className = "text-xs pt-1";
+        ex.innerHTML = `<div class="font-mono text-[var(--muted-foreground)]">${item.sound}</div><div class="font-semibold mt-1">${renderClickableWords(item.word)} (${item.en})</div>`;
+        card.appendChild(btn); card.appendChild(ex); vGrid.appendChild(card);
+      });
+
+      const tcGrid = document.getElementById("tenseGrid"); tcGrid.innerHTML = "";
+      tenseCards.forEach(tc => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl border border-[var(--border)] space-y-2.5";
+        card.innerHTML = `<div><div class="font-bold text-sm">${tc.title}</div><div class="text-xs text-[var(--muted-foreground)]">${tc.note}</div></div>`;
+        const cols = document.createElement("div"); cols.className = "grid grid-cols-1 sm:grid-cols-3 gap-2.5";
+        tc.cols.forEach(c => {
+          const box = document.createElement("div");
+          box.className = "p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex flex-col justify-between space-y-2";
+          box.innerHTML = `<div class="space-y-1"><span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-[var(--card)] text-[var(--primary)]">${c.badge}</span><div class="font-semibold text-xs sm:text-sm leading-relaxed">${renderClickableWords(c.it)}</div><div class="font-mono text-xs text-[var(--muted-foreground)]">${c.phon}</div><div class="text-xs text-[var(--muted-foreground)]">${c.en}</div></div>`;
+          const btns = document.createElement("div"); btns.className = "flex gap-1.5";
+          const bN = document.createElement("button"); bN.type = "button"; bN.className = "px-2 py-0.5 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; bN.textContent = "Normal";
+          bN.addEventListener("click", () => speakIt(c.it, 0.92, c.phon));
+          const bS = document.createElement("button"); bS.type = "button"; bS.className = "px-2 py-0.5 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; bS.textContent = "Slow";
+          bS.addEventListener("click", () => speakIt(c.it, 0.65, c.phon));
+          btns.appendChild(bN); btns.appendChild(bS); box.appendChild(btns); cols.appendChild(box);
+        });
+        card.appendChild(cols); tcGrid.appendChild(card);
+      });
+
+      const sGrid = document.getElementById("soundGrid"); sGrid.innerHTML = "";
+      soundRules.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2";
+        card.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-sm text-[var(--primary)]">${item.rule}</span><span class="text-xs text-[var(--muted-foreground)]">${item.desc}</span></div>`;
+        item.examples.forEach(ex => {
+          const r = document.createElement("div"); r.className = "pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2";
+          r.innerHTML = `<div><div class="font-semibold text-sm">${renderClickableWords(ex.it)}</div><div class="font-mono text-xs text-[var(--muted-foreground)]">${ex.phon}</div></div>`;
+          const b = document.createElement("button"); b.type = "button"; b.className = "px-2.5 py-1 text-xs rounded bg-[var(--secondary)] cursor-pointer"; b.textContent = "Play";
+          b.addEventListener("click", () => speakIt(ex.it, 0.82, ex.phon));
+          r.appendChild(b); card.appendChild(r);
+        });
+        sGrid.appendChild(card);
+      });
+
+      const fmt = pair => `<span data-speak-word="${pair[0] + pair[1]}" class="cursor-pointer rounded px-1 py-0.5 font-semibold underline decoration-dotted underline-offset-4 hover:bg-[var(--secondary)]">${pair[0]}<strong class="text-[var(--primary)] font-extrabold">${pair[1]}</strong></span>`;
+      document.getElementById("endingTableBody").innerHTML = endingPatterns.map(row => `
+        <tr>
+          <td class="py-2 pr-3"><span class="text-xs font-mono text-[var(--muted-foreground)] mr-1.5">[${row.group}]</span>${row.base}</td>
+          <td class="py-2 px-3">${fmt(row.io)}</td>
+          <td class="py-2 px-3">${fmt(row.tu)}</td>
+          <td class="py-2 pl-3">${fmt(row.lui)}</td>
+        </tr>`).join("");
+    }
+
+    // ==================== RENDER DAY 2 SPECIFIC ====================
+    function renderDay2Panels() {
+      const negG = document.getElementById("negationGrid"); negG.innerHTML = "";
+      negationPairs.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-between gap-2";
+        card.innerHTML = `<div class="space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Positive: <span class="font-semibold text-[var(--foreground)]">${renderClickableWords(item.pos)}</span></div>
+          <div class="text-sm sm:text-base font-bold text-[var(--primary)]">${renderClickableWords(item.neg)}</div>
+          <div class="font-mono text-xs text-[var(--muted-foreground)]">${item.phon}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${item.en}</div>
+        </div>`;
+        const btns = document.createElement("div"); btns.className = "flex flex-col gap-1 shrink-0";
+        const bN = document.createElement("button"); bN.type = "button"; bN.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; bN.textContent = "Normal";
+        bN.addEventListener("click", () => speakIt(item.neg, 0.92, item.phon));
+        const bS = document.createElement("button"); bS.type = "button"; bS.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; bS.textContent = "Slow";
+        bS.addEventListener("click", () => speakIt(item.neg, 0.65, item.phon));
+        btns.appendChild(bN); btns.appendChild(bS); card.appendChild(btns); negG.appendChild(card);
+      });
+
+      const qG = document.getElementById("questionGrid"); qG.innerHTML = "";
+      questionWords.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2 flex flex-col justify-between";
+        card.innerHTML = `<div class="space-y-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-bold text-sm sm:text-base text-[var(--primary)]">${item.q}</span>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">${item.phon}</span>
+          </div>
+          <div class="text-xs font-semibold">${item.mean}</div>
+          <div class="pt-1.5 border-t border-[var(--border)] space-y-0.5">
+            <div class="font-semibold text-xs sm:text-sm">${renderClickableWords(item.it)}</div>
+            <div class="font-mono text-xs text-[var(--muted-foreground)]">${item.itPhon}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${item.en}</div>
+          </div>
+        </div>`;
+        const btns = document.createElement("div"); btns.className = "flex gap-1.5 pt-1";
+        const bN = document.createElement("button"); bN.type = "button"; bN.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; bN.textContent = "Normal";
+        bN.addEventListener("click", () => speakIt(item.it, 0.92, item.itPhon));
+        const bS = document.createElement("button"); bS.type = "button"; bS.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer"; bS.textContent = "Slow";
+        bS.addEventListener("click", () => speakIt(item.it, 0.65, item.itPhon));
+        btns.appendChild(bN); btns.appendChild(bS); card.appendChild(btns); qG.appendChild(card);
+      });
+
+      const stepsWrap = document.getElementById("genderLessonSteps");
+      stepsWrap.innerHTML = "";
+      genderTeacherRules.forEach(rule => {
+        const box = document.createElement("div");
+        box.id = rule.id;
+        box.className = "p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5 transition-all flex flex-col justify-between";
+        const cleanParts = rule.exIt.split("|").map(part => {
+          return part.trim().split("->").map(s => renderClickableWords(s.trim())).join(" <span class='text-[var(--muted-foreground)]'>-></span> ");
+        }).join(" &nbsp;|&nbsp; ");
+        box.innerHTML = `<div class="space-y-1">
+          <div class="text-xs font-bold text-[var(--primary)]">${rule.badge}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${rule.why}</div>
+          <div class="text-xs sm:text-sm font-semibold pt-1">${cleanParts}</div>
+        </div>`;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mt-2 self-start px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] font-medium cursor-pointer";
+        b.textContent = "Hear Rule + Examples";
+        b.addEventListener("click", () => {
+          stopTeacherLesson(); stopSequence(); stopAudioDrill();
+          const itV = ensureItalianVoice();
+          const enV = findEnglishVoice();
+          if (!itV) return;
+          cancelCalmChain();
+          const tok = chainToken;
+          highlightCard(rule.id);
+          const mini = [{ lang: "en-US", voice: enV, text: rule.enSpeech, rate: 0.96, pause: 450 }]
+            .concat(rule.itSamples.map(s => ({ lang: itV.lang || "it-IT", voice: itV, text: s, rate: 0.74, pause: 550 })));
+          function step(k) {
+            if (tok !== chainToken || k >= mini.length) { clearCardHighlight(); return; }
+            const m = mini[k];
+            showToast(rule.badge, m.text, "", "");
+            const u = new SpeechSynthesisUtterance(m.text);
+            u.lang = m.lang; if (m.voice) u.voice = m.voice; u.rate = m.rate;
+            u.onend = () => { if (tok === chainToken) chainTimer = setTimeout(() => step(k + 1), m.pause); };
+            window.speechSynthesis.speak(u);
+          }
+          step(0);
+        });
+        box.appendChild(b);
+        stepsWrap.appendChild(box);
+      });
+
+      document.getElementById("genderTableBody").innerHTML = genderPatterns.map(r => {
+        const sIt = r.sing.split(" (")[0], sEn = "(" + r.sing.split(" (")[1];
+        const pIt = r.plur.split(" (")[0], pEn = "(" + r.plur.split(" (")[1];
+        return `<tr>
+          <td class="py-2 pr-3 font-semibold text-[var(--primary)]">${r.group}</td>
+          <td class="py-2 px-3 font-mono">${r.artA}</td>
+          <td class="py-2 px-3 font-mono">${r.artThe}</td>
+          <td class="py-2 px-3"><span class="font-semibold">${renderClickableWords(sIt)}</span> <span class="text-xs text-[var(--muted-foreground)]">${sEn}</span></td>
+          <td class="py-2 pl-3"><span class="font-semibold">${renderClickableWords(pIt)}</span> <span class="text-xs text-[var(--muted-foreground)]">${pEn}</span></td>
+        </tr>`;
+      }).join("");
+
+      const gcG = document.getElementById("genderCardsGrid"); gcG.innerHTML = "";
+      genderSampleCards.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 flex flex-col justify-between";
+        card.innerHTML = `<div class="space-y-1">
+          <div class="font-bold text-xs sm:text-sm text-[var(--primary)]">${c.title}</div>
+          <div class="font-semibold text-sm leading-relaxed">${renderClickableWords(c.it)}</div>
+          <div class="font-mono text-xs text-[var(--muted-foreground)]">${c.phon}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${c.en}</div>
+        </div>`;
+        const btns = document.createElement("div"); btns.className = "flex gap-1.5 pt-1";
+        const bN = document.createElement("button"); bN.type = "button"; bN.className = "px-2.5 py-1 text-xs rounded bg-[var(--secondary)] cursor-pointer"; bN.textContent = "Normal";
+        bN.addEventListener("click", () => speakIt(c.it, 0.92, c.phon));
+        const bS = document.createElement("button"); bS.type = "button"; bS.className = "px-2.5 py-1 text-xs rounded border border-[var(--border)] cursor-pointer"; bS.textContent = "Slow";
+        bS.addEventListener("click", () => speakIt(c.it, 0.65, c.phon));
+        btns.appendChild(bN); btns.appendChild(bS); card.appendChild(btns); gcG.appendChild(card);
+      });
+
+      const dG = document.getElementById("daysGrid"); dG.innerHTML = "";
+      daysOfWeek.forEach((d, idx) => {
+        const card = document.createElement("div"); card.id = "day-card-" + idx;
+        card.className = "p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-between gap-2 transition-all";
+        card.innerHTML = `<div class="space-y-0.5">
+          <div class="flex items-baseline gap-2"><span class="font-bold text-sm text-[var(--primary)]">${renderClickableWords(d.it)}</span><span class="text-xs font-semibold">${d.en}</span><span class="font-mono text-xs text-[var(--muted-foreground)]">(${d.phon})</span></div>
+          <div class="text-xs font-medium">${renderClickableWords(d.sample)}</div>
+        </div>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer shrink-0"; b.textContent = "Play";
+        b.addEventListener("click", () => playCalmChain([{ text: d.it, rate: 0.75, pauseMs: 450 }, { text: d.sample, rate: 0.85, pauseMs: 0 }], `${d.it} (${d.en})`, d.phon));
+        card.appendChild(b); dG.appendChild(card);
+      });
+
+      const twG = document.getElementById("timeWordsGrid"); twG.innerHTML = "";
+      timeWordsData.forEach((t, idx) => {
+        const card = document.createElement("div"); card.id = "time-card-" + idx;
+        card.className = "p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-between gap-2 transition-all";
+        card.innerHTML = `<div class="space-y-0.5">
+          <div class="flex items-baseline gap-2"><span class="font-bold text-sm text-[var(--primary)]">${renderClickableWords(t.it)}</span><span class="text-xs font-semibold">${t.en}</span><span class="font-mono text-xs text-[var(--muted-foreground)]">(${t.phon})</span></div>
+          <div class="text-xs font-medium">${renderClickableWords(t.sample)}</div>
+        </div>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "px-2.5 py-1 text-xs rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer shrink-0"; b.textContent = "Play";
+        b.addEventListener("click", () => playCalmChain([{ text: t.it, rate: 0.75, pauseMs: 450 }, { text: t.sample, rate: 0.85, pauseMs: 0 }], `${t.it} (${t.en})`, t.phon));
+        card.appendChild(b); twG.appendChild(card);
+      });
+    }
+
+    function renderAllVerbs() {
+      renderVerbCards("d1VerbGrid", d1PowerVerbs);
+      renderVerbCards("d2VerbGrid", d2PowerVerbs);
+    }
+    function renderAllDialogues() {
+      renderDialoguesList("d1DialogueContainer", d1Dialogues);
+      renderDialoguesList("d2DialogueContainer", d2Dialogues);
+    }
+
+    // ==================== NAVIGATION ====================
+    function selectDay(dayNum) {
+      stopSequence();
+      stopAudioDrill();
+      hideWordPopover();
+      currentDay = dayNum;
+      [1, 2, 3].forEach(d => {
+        document.getElementById("dayContainer-" + d).classList.toggle("hidden", d !== dayNum);
+        const btn = document.getElementById("dayBtn-" + d);
+        if (d === dayNum) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer";
+        }
+      });
+      const titles = {
+        1: "Day 1 — Alphabet, Numbers, Vowels, 5 Sound Rules & 8 Core Verbs",
+        2: "Day 2 — Questions, 'Non', Gender/Plurals, Days & Trento Survival",
+        3: "Day 3 — Office Small Talk, Coffee Break & Telling Clock Time"
+      };
+      document.getElementById("dayTitle").textContent = titles[dayNum];
+      document.getElementById("drillBtn").classList.toggle("hidden", dayNum === 3);
+    }
+
+    function switchSubTab(prefix, tabs, activeTab) {
+      stopSequence();
+      hideWordPopover();
+      tabs.forEach(t => {
+        document.getElementById(`${prefix}-panel-${t}`).classList.toggle("hidden", t !== activeTab);
+        const btn = document.getElementById(`${prefix}-tab-${t}`);
+        if (t === activeTab) {
+          btn.className = "px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+        } else {
+          btn.className = "px-3 py-2 rounded-t-lg text-xs sm:text-sm font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)] cursor-pointer";
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const wordSpan = e.target.closest("[data-speak-word]");
+      if (wordSpan) {
+        const w = wordSpan.getAttribute("data-speak-word");
+        if (w) {
+          speakIt(w, 0.85, "Meaning: " + lookupMeaning(w));
+          showWordPopover(wordSpan, w);
+        }
+        return;
+      }
+      if (!e.target.closest("#wordPopover")) hideWordPopover();
+
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      if (action === "select-day") {
+        selectDay(parseInt(btn.getAttribute("data-day"), 10));
+      } else if (action === "d1-tab") {
+        switchSubTab("d1", ["alphabet", "numbers", "vowels", "sounds", "verbs", "builder", "dialogues"], btn.getAttribute("data-tab"));
+      } else if (action === "d2-tab") {
+        switchSubTab("d2", ["questions", "gender", "days", "verbs2", "builder2", "dialogues2"], btn.getAttribute("data-tab"));
+      } else if (action === "play-gender-lesson") {
+        toggleGenderTeacherLesson();
+      } else if (action === "seq") {
+        startSequence(btn.getAttribute("data-seq"));
+      } else if (action === "spell-name") {
+        stopSequence();
+        speakIt("ci, acca, a, u, di, acca, erre, ipsilon", 0.75, "C-H-A-U-D-H-R-Y in Italian");
+      } else if (action === "toggle-drill") {
+        toggleAudioDrill();
+      } else if (action === "toggle-verb-en") {
+        showVerbEn = !showVerbEn;
+        document.querySelectorAll('[data-action="toggle-verb-en"]').forEach(b => { b.textContent = showVerbEn ? "Hide English" : "Show English"; });
+        renderAllVerbs();
+      } else if (action === "toggle-diag-en") {
+        showDiagEn = !showDiagEn;
+        document.querySelectorAll('[data-action="toggle-diag-en"]').forEach(b => { b.textContent = showDiagEn ? "Hide English Translation" : "Show English Translation"; });
+        renderAllDialogues();
+      }
+    });
+
+    // Initialize everything
+    renderDay1Foundations();
+    renderDay2Panels();
+    renderAllVerbs();
+    renderAllDialogues();
+    createBuilderWidget("d1BuilderMount", d1Puzzles);
+    createBuilderWidget("d2BuilderMount", d2Puzzles);
+    updateProgress();
+    selectDay(2);
+  </script>
+</body>
+</html>

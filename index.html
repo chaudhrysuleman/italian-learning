@@ -14,6 +14,7 @@
   <meta property="og:type" content="website" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%230f172a'/%3E%3Crect x='16' y='24' width='29' height='72' rx='6' fill='%23009246'/%3E%3Crect x='45' y='24' width='30' height='72' fill='%23ffffff'/%3E%3Crect x='75' y='24' width='29' height='72' rx='6' fill='%23ce2b37'/%3E%3C/svg%3E" />
+  <script src="./audio/audio_map.js"></script>
   <style>
     :root {
       --background: #0f172a; --card: #1e293b; --secondary: #334155; --secondary-foreground: #f8fafc;
@@ -766,7 +767,35 @@
     let drillTimer = null;
     let drillRunning = false;
 
-    // ==================== VOICE ENGINE ====================
+    // ==================== VOICE ENGINE (HD MP3 FIRST -> WEB SPEECH FALLBACK) ====================
+    const sharedAudio = typeof Audio !== "undefined" ? new Audio() : null;
+    if (sharedAudio) {
+      sharedAudio.preload = "auto";
+      sharedAudio.playsInline = true;
+    }
+
+    function hasHdAudioMap() {
+      return typeof window !== "undefined" && window.ITALIAN_AUDIO_MAP && Object.keys(window.ITALIAN_AUDIO_MAP).length > 0;
+    }
+
+    function normAudioKey(lang, text) {
+      let s = (text || "").trim().toLowerCase();
+      if (!s.includes(" ")) {
+        s = s.replace(/^[.,!?;:"()«»…]+|[.,!?;:"()«»…]+$/g, "");
+      }
+      return ((lang || "it").toLowerCase().startsWith("en") ? "en:" : "it:") + s;
+    }
+
+    function lookupMp3Url(lang, text) {
+      if (!hasHdAudioMap()) return null;
+      const fname = window.ITALIAN_AUDIO_MAP[normAudioKey(lang, text)];
+      return fname ? ("./audio/" + fname) : null;
+    }
+
+    function unlockMobileAudioSession() {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    }
+
     function isItalianVoice(v) {
       if (!v || !v.lang) return false;
       const norm = v.lang.replace("_", "-").toLowerCase();
@@ -782,6 +811,10 @@
     }
     function loadVoices() {
       const sel = document.getElementById("voiceSelect");
+      if (hasHdAudioMap()) {
+        sel.innerHTML = `<option value="hd">HD Google Italian Audio (Mobile Ready)</option>`;
+        return;
+      }
       try {
         if (!("speechSynthesis" in window)) { sel.innerHTML = `<option>Open index.html in Chrome</option>`; return; }
         const all = window.speechSynthesis.getVoices() || [];
@@ -808,14 +841,16 @@
       const idx = parseInt(e.target.value, 10);
       if (idx >= 0 && availableItVoices[idx]) itVoice = availableItVoices[idx];
     });
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    if (typeof window !== "undefined" && "speechSynthesis" in window && !hasHdAudioMap()) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
       let tries = 0;
       const poll = setInterval(() => { tries++; if (!itVoice) loadVoices(); if (itVoice || tries >= 12) clearInterval(poll); }, 250);
+    } else {
+      loadVoices();
     }
 
-    function ensureItalianVoice() { if (!itVoice) loadVoices(); return itVoice; }
+    function ensureItalianVoice() { if (!itVoice && !hasHdAudioMap()) loadVoices(); return itVoice; }
 
     function showToast(label, text, phon, meta) {
       const banner = document.getElementById("speechToast");
@@ -831,6 +866,13 @@
     function cancelCalmChain() {
       chainToken++;
       if (chainTimer) clearTimeout(chainTimer);
+      if (sharedAudio) {
+        try {
+          sharedAudio.onended = null;
+          sharedAudio.onerror = null;
+          sharedAudio.pause();
+        } catch (e) {}
+      }
       try {
         if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
           window.speechSynthesis.cancel();
@@ -838,45 +880,75 @@
       } catch (e) {}
     }
 
+    function playSingleUtterance(text, lang, rate, voiceOverride, onEnd) {
+      unlockMobileAudioSession();
+      const mp3Url = lookupMp3Url(lang, text);
+      if (mp3Url && sharedAudio) {
+        try {
+          sharedAudio.onended = null;
+          sharedAudio.onerror = null;
+          sharedAudio.pause();
+          sharedAudio.src = mp3Url;
+          sharedAudio.preservesPitch = true;
+          sharedAudio.playbackRate = Math.max(0.68, Math.min(1.08, rate || 0.96));
+          sharedAudio.onended = () => { if (onEnd) onEnd(); };
+          sharedAudio.onerror = () => { playWebSpeechFallback(text, lang, rate, voiceOverride, onEnd); };
+          const playPromise = sharedAudio.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => playWebSpeechFallback(text, lang, rate, voiceOverride, onEnd));
+          }
+          return;
+        } catch (e) {}
+      }
+      playWebSpeechFallback(text, lang, rate, voiceOverride, onEnd);
+    }
+
+    function playWebSpeechFallback(text, lang, rate, voiceOverride, onEnd) {
+      try {
+        if (!("speechSynthesis" in window)) { if (onEnd) onEnd(); return; }
+        const u = new SpeechSynthesisUtterance(text);
+        const v = voiceOverride || (lang.startsWith("en") ? findEnglishVoice() : ensureItalianVoice());
+        if (v) u.voice = v;
+        u.lang = ((v && v.lang) ? v.lang : (lang.startsWith("en") ? "en-US" : "it-IT")).replace("_", "-");
+        u.rate = rate || 0.92;
+        u.onend = () => { if (onEnd) onEnd(); };
+        u.onerror = () => { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        if (onEnd) onEnd();
+      }
+    }
+
     function speakIt(text, rate, phon) {
       cancelCalmChain();
+      const mp3Url = lookupMp3Url("it", text);
       const voice = ensureItalianVoice();
       const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
-      if (!voice && (!isMobileDevice && allLoaded > 0)) {
+      if (!mp3Url && !voice && (!isMobileDevice && allLoaded > 0)) {
         showToast("NO ITALIAN VOICE IN EDITOR:", text, phon || "", "Open italian-learning/index.html in Google Chrome!");
         return;
       }
-      showToast(rate < 0.75 ? "SLOW:" : "SPEAKING:", text, phon || "", voice ? ("Voice: " + voice.name) : "it-IT Mobile Voice");
-      try {
-        const u = new SpeechSynthesisUtterance(text);
-        if (voice) u.voice = voice;
-        u.lang = ((voice && voice.lang) ? voice.lang : "it-IT").replace("_", "-");
-        u.rate = rate || 0.92;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
+      showToast(rate < 0.78 ? "SLOW:" : "SPEAKING:", text, phon || "", mp3Url ? "HD Google Italian Audio" : (voice ? ("Voice: " + voice.name) : "it-IT Mobile Voice"));
+      playSingleUtterance(text, "it", rate || 0.96, voice, null);
     }
 
     function playCalmChain(steps, toastTitle, toastPhon, onComplete) {
       const voice = ensureItalianVoice();
       const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
-      if (!voice && (!isMobileDevice && allLoaded > 0)) {
+      if (!hasHdAudioMap() && !voice && (!isMobileDevice && allLoaded > 0)) {
         showToast("NO ITALIAN VOICE IN EDITOR:", toastTitle, toastPhon || "", "Open italian-learning/index.html in Google Chrome!");
         return;
       }
       cancelCalmChain();
       const myToken = chainToken;
-      showToast("LISTEN & REPEAT:", toastTitle, toastPhon || "", voice ? ("Voice: " + voice.name) : "it-IT Mobile Voice");
+      showToast("LISTEN & REPEAT:", toastTitle, toastPhon || "", hasHdAudioMap() ? "HD Google Italian Audio" : (voice ? ("Voice: " + voice.name) : "it-IT Mobile Voice"));
       function runIdx(i) {
         if (myToken !== chainToken) return;
         if (i >= steps.length) { if (onComplete) onComplete(); return; }
         const st = steps[i];
-        const u = new SpeechSynthesisUtterance(st.text);
-        if (voice) u.voice = voice;
-        u.lang = ((voice && voice.lang) ? voice.lang : "it-IT").replace("_", "-");
-        u.rate = st.rate || 0.75;
-        u.onend = () => { if (myToken === chainToken) chainTimer = setTimeout(() => runIdx(i + 1), st.pauseMs || 0); };
-        u.onerror = () => { if (myToken === chainToken) chainTimer = setTimeout(() => runIdx(i + 1), 300); };
-        window.speechSynthesis.speak(u);
+        playSingleUtterance(st.text, st.lang || "it", st.rate || 0.85, st.voice || voice, () => {
+          if (myToken === chainToken) chainTimer = setTimeout(() => runIdx(i + 1), st.pauseMs || 0);
+        });
       }
       runIdx(0);
     }
@@ -966,7 +1038,8 @@
       stopSequence();
       stopAudioDrill();
       const itV = ensureItalianVoice();
-      if (!itV) {
+      const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
+      if (!hasHdAudioMap() && !itV && (!isMobileDevice && allLoaded > 0)) {
         showToast("NO VOICE IN EDITOR:", "Open italian-learning/index.html in Google Chrome for the Spoken Teacher Lesson!", "", "");
         return;
       }
@@ -979,7 +1052,7 @@
       genderTeacherRules.forEach(rule => {
         queue.push({ lang: "en-US", voice: enV, text: rule.enSpeech, rate: 0.96, pauseMs: 450, cardId: rule.id, title: rule.badge });
         rule.itSamples.forEach((sample, sIdx) => {
-          queue.push({ lang: itV.lang || "it-IT", voice: itV, text: sample, rate: 0.74, pauseMs: sIdx === rule.itSamples.length - 1 ? 1100 : 500, cardId: rule.id, title: `${rule.badge}: ${sample}` });
+          queue.push({ lang: (itV && itV.lang) ? itV.lang : "it-IT", voice: itV, text: sample, rate: 0.74, pauseMs: sIdx === rule.itSamples.length - 1 ? 1100 : 500, cardId: rule.id, title: `${rule.badge}: ${sample}` });
         });
       });
 
@@ -993,13 +1066,9 @@
         const item = queue[i];
         highlightCard(item.cardId);
         showToast("TEACHER LESSON:", item.title, "", item.lang.startsWith("en") ? "Explaining rule in English..." : "Listen & repeat Italian!");
-        const u = new SpeechSynthesisUtterance(item.text);
-        u.lang = item.lang;
-        if (item.voice) u.voice = item.voice;
-        u.rate = item.rate;
-        u.onend = () => { if (teacherRunning && myToken === chainToken) chainTimer = setTimeout(() => runQ(i + 1), item.pauseMs); };
-        u.onerror = () => { if (teacherRunning && myToken === chainToken) chainTimer = setTimeout(() => runQ(i + 1), 300); };
-        window.speechSynthesis.speak(u);
+        playSingleUtterance(item.text, item.lang, item.rate, item.voice, () => {
+          if (teacherRunning && myToken === chainToken) chainTimer = setTimeout(() => runQ(i + 1), item.pauseMs);
+        });
       }
       runQ(0);
     }
@@ -1022,7 +1091,9 @@
       if (seqMode === mode) { stopSequence(); return; }
       stopAudioDrill();
       stopSequence();
-      if (!ensureItalianVoice()) {
+      const voice = ensureItalianVoice();
+      const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
+      if (!hasHdAudioMap() && !voice && (!isMobileDevice && allLoaded > 0)) {
         showToast("NO ITALIAN VOICE IN EDITOR:", "Open italian-learning/index.html in Chrome!", "", "");
         return;
       }
@@ -1444,20 +1515,20 @@
           stopTeacherLesson(); stopSequence(); stopAudioDrill();
           const itV = ensureItalianVoice();
           const enV = findEnglishVoice();
-          if (!itV) return;
+          const allLoaded = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []).length : 0;
+          if (!hasHdAudioMap() && !itV && (!isMobileDevice && allLoaded > 0)) return;
           cancelCalmChain();
           const tok = chainToken;
           highlightCard(rule.id);
           const mini = [{ lang: "en-US", voice: enV, text: rule.enSpeech, rate: 0.96, pause: 450 }]
-            .concat(rule.itSamples.map(s => ({ lang: itV.lang || "it-IT", voice: itV, text: s, rate: 0.74, pause: 550 })));
+            .concat(rule.itSamples.map(s => ({ lang: (itV && itV.lang) ? itV.lang : "it-IT", voice: itV, text: s, rate: 0.74, pause: 550 })));
           function step(k) {
             if (tok !== chainToken || k >= mini.length) { clearCardHighlight(); return; }
             const m = mini[k];
             showToast(rule.badge, m.text, "", "");
-            const u = new SpeechSynthesisUtterance(m.text);
-            u.lang = m.lang; if (m.voice) u.voice = m.voice; u.rate = m.rate;
-            u.onend = () => { if (tok === chainToken) chainTimer = setTimeout(() => step(k + 1), m.pause); };
-            window.speechSynthesis.speak(u);
+            playSingleUtterance(m.text, m.lang, m.rate, m.voice, () => {
+              if (tok === chainToken) chainTimer = setTimeout(() => step(k + 1), m.pause);
+            });
           }
           step(0);
         });
